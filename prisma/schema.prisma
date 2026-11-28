@@ -22,7 +22,7 @@ model User {
 
   recipes       Recipe[]
   categories    Category[]
-  shoppingList  ShoppingListEntry[]
+  shoppingItems ShoppingItem[]
   aiExtractions AiExtraction[]
   accounts      Account[]
 }
@@ -42,7 +42,7 @@ model Recipe {
   ingredients  Ingredient[]
   steps        RecipeStep[]
   categories   Category[]
-  shoppingList ShoppingListEntry[]
+  shoppingItems ShoppingItem[]
 
   @@unique([userId, videoId]) // 同じ人が同じ動画を2回登録できない
   @@index([userId, createdAt])
@@ -89,18 +89,22 @@ model AiExtraction {
   @@index([userId, createdAt]) // 1日の利用回数を数える
 }
 
-// ===== 買い物リスト（1.0）=====
-model ShoppingListEntry {
-  id        String   @id @default(cuid())
-  userId    String
-  recipeId  String
-  servings  Int // 何人分作るか
-  createdAt DateTime @default(now())
+// ===== 買い物リスト（材料1つずつ保存する）=====
+model ShoppingItem {
+  id         String   @id @default(cuid())
+  userId     String
+  recipeId   String?
+  name       String   @db.VarChar(50)
+  quantity   Float?
+  unit       String?  @db.VarChar(20)
+  amountText String   @db.VarChar(50)
+  isChecked  Boolean  @default(false)
+  createdAt  DateTime @default(now())
 
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
 
-  @@unique([userId, recipeId])
+  @@index([userId, createdAt])
 }
 
 // ===== カテゴリ（1.0）=====
@@ -133,3 +137,4 @@ model Account {
 
   @@id([provider, providerAccountId])
 }
+
