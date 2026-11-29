@@ -55,6 +55,7 @@ async function RecipeDetail({
       <h1>{recipe.title}</h1>
       <p>{recipe.servings}人分</p>
       <h2>材料</h2>
+      <Link href={`/recipes/${recipe.id}/shopping`}>買い物リストに入れる</Link>
       <ul>
         {recipe.ingredients.map((ingredient) => (
           <li key={ingredient.id}>
