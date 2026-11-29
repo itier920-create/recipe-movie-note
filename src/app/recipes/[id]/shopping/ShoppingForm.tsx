@@ -4,6 +4,7 @@ import type { Ingredient } from "@/generated/prisma/browser";
 import { scaleAmountText } from "@/lib/amount";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type Props = {
   recipeId: string;
@@ -59,7 +60,13 @@ export default function ShoppingForm({
       alert("保存できませんでした");
       return;
     }
-    router.push("/shopping");
+    toast("買い物リストに追加しました", {
+      action: {
+        label: "開く",
+        onClick: () => router.push("/shopping"),
+      },
+    });
+    router.push(`/recipes/${recipeId}`);
   }
   return (
     <div>
