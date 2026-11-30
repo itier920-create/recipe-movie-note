@@ -11,6 +11,11 @@ type CreateShoppingItemsBody = {
   }[];
 };
 
+type UpdateShoppingItemsBody = {
+  ids: string[];
+  isChecked: boolean;
+};
+
 export async function POST(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
@@ -49,4 +54,37 @@ export async function POST(request: Request) {
     })),
   });
   return Response.json({ count: result.count }, { status: 201 });
+}
+
+export async function PATCH(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json(
+      { error: "ログインしてください" },
+      {
+        status: 401,
+      },
+    );
+  }
+  const userId = session.user.id;
+  const body: UpdateShoppingItemsBody = await request.json();
+
+  if (!Array.isArray(body.ids) || body.ids.length === 0) {
+    return Response.json(
+      { error: "変更する材料を選んでください" },
+      { status: 400 },
+    );
+  }
+  if (typeof body.isChecked !== "boolean") {
+    return Response.json(
+      { error: "チェックの状態が正しくありません" },
+      { status: 400 },
+    );
+  }
+
+  const result = await prisma.shoppingItem.updateMany({
+    where: { id: { in: body.ids }, userId },
+    data: { isChecked: body.isChecked },
+  });
+  return Response.json({ count: result.count });
 }

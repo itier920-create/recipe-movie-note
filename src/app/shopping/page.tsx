@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import type { ShoppingItem } from "@/generated/prisma/client";
 import { formatAmount } from "@/lib/amount";
+import { CheckItem } from "./CheckItem";
 
 export default function Page() {
   return (
@@ -29,8 +30,9 @@ async function ShoppingList() {
   return (
     <ul className="divide-y p-4">
       {groupItems(items).map((group) => (
-        <li key={group.key} className="flex justify-between py-2">
-          <span>{group.name}</span>
+        <li key={group.key} className="flex items-center gap-3 py-2">
+          <CheckItem ids={group.ids} isChecked={group.isChecked} />
+          <span className="flex-1">{group.name}</span>
           <span className="text-muted-foreground">
             {group.quantity === null
               ? group.amountText
@@ -48,6 +50,7 @@ type GroupedItem = {
   unit: string | null;
   quantity: number | null;
   amountText: string;
+  isChecked: boolean;
   ids: string[];
 };
 
@@ -69,9 +72,11 @@ function groupItems(items: ShoppingItem[]): GroupedItem[] {
         unit: item.unit,
         quantity: item.quantity,
         amountText: item.amountText,
+        isChecked: item.isChecked,
         ids: [item.id],
       });
     } else {
+      group.isChecked = group.isChecked && item.isChecked;
       if (group.quantity !== null && item.quantity !== null) {
         group.quantity += item.quantity;
       }
