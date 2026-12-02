@@ -5,6 +5,7 @@ import { prisma } from "@/server/db";
 import type { ShoppingItem } from "@/generated/prisma/client";
 import { formatAmount } from "@/lib/amount";
 import { CheckItem } from "./CheckItem";
+import { DeleteCheckedButton } from "./DeleteCheckedButton";
 
 export default function Page() {
   return (
@@ -27,20 +28,28 @@ async function ShoppingList() {
     orderBy: { createdAt: "asc" },
   });
 
+  const groups = groupItems(items);
+  const hasChecked = groups.some((group) => group.isChecked);
+
   return (
-    <ul className="divide-y p-4">
-      {groupItems(items).map((group) => (
-        <li key={group.key} className="flex items-center gap-3 py-2">
-          <CheckItem ids={group.ids} isChecked={group.isChecked} />
-          <span className="flex-1">{group.name}</span>
-          <span className="text-muted-foreground">
-            {group.quantity === null
-              ? group.amountText
-              : `${formatAmount(group.quantity)}${group.unit ?? ""}`}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="divide-y p-4">
+        {groups.map((group) => (
+          <li key={group.key} className="flex items-center gap-3 py-2">
+            <CheckItem ids={group.ids} isChecked={group.isChecked} />
+            <span className="flex-1">{group.name}</span>
+            <span className="text-muted-foreground">
+              {group.quantity === null
+                ? group.amountText
+                : `${formatAmount(group.quantity)}${group.unit ?? ""}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div className="px-4">
+        <DeleteCheckedButton hasChecked={hasChecked} />
+      </div>
+    </>
   );
 }
 

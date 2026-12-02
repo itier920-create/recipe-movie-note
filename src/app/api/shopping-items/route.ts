@@ -88,3 +88,15 @@ export async function PATCH(request: Request) {
   });
   return Response.json({ count: result.count });
 }
+
+export async function DELETE() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json({ error: "ログインしてください" }, { status: 401 });
+  }
+
+  const result = await prisma.shoppingItem.deleteMany({
+    where: { userId: session.user.id, isChecked: true },
+  });
+  return Response.json({ count: result.count });
+}
