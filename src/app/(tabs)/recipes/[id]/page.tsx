@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
-import { formatTime } from "@/lib/time";
+import { RecipePlayer } from "@/components/RecipePlayer";
 
 export default function Page({ params }: PageProps<"/recipes/[id]">) {
   return (
@@ -44,36 +44,25 @@ async function RecipeDetail({
   return (
     <div>
       <Link href="/recipes">一覧に戻る</Link>
-      {recipe.videoId && (
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${recipe.videoId}`}
-          title={recipe.title}
-          allowFullScreen
-          className="aspect-video w-full"
-        />
-      )}
-      <h1>{recipe.title}</h1>
-      <p>{recipe.servings}人分</p>
-      <h2>材料</h2>
-      <Link href={`/recipes/${recipe.id}/shopping`}>買い物リストに入れる</Link>
-      <ul>
-        {recipe.ingredients.map((ingredient) => (
-          <li key={ingredient.id}>
-            {ingredient.name} {ingredient.amountText}
-          </li>
-        ))}
-      </ul>
-      <h2>手順</h2>
-      <ol>
-        {recipe.steps.map((step) => (
-          <li key={step.id}>
-            {step.startSeconds !== null && (
-              <span>{formatTime(step.startSeconds)}</span>
-            )}
-            {step.text}
-          </li>
-        ))}
-      </ol>
+      <RecipePlayer
+        videoId={recipe.videoId}
+        title={recipe.title}
+        steps={recipe.steps}
+      >
+        <h1>{recipe.title}</h1>
+        <p>{recipe.servings}人分</p>
+        <h2>材料</h2>
+        <Link href={`/recipes/${recipe.id}/shopping`}>
+          買い物リストに入れる
+        </Link>
+        <ul>
+          {recipe.ingredients.map((ingredient) => (
+            <li key={ingredient.id}>
+              {ingredient.name} {ingredient.amountText}
+            </li>
+          ))}
+        </ul>
+      </RecipePlayer>
     </div>
   );
 }
