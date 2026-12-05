@@ -9,7 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { auth, signIn, signOut } from "@/auth";
+import { auth, signIn } from "@/auth";
+import { redirect } from "next/navigation";
 
 // 環境構築の確認用トップページ（ログイン機能を作るときに置き換える）
 export default function Home() {
@@ -22,7 +23,7 @@ export default function Home() {
         <span className="text-xl font-medium">レシピムービー帳</span>
       </div>
       <Suspense>
-        <UserName />
+        <RedirectIfLoggedIn />
       </Suspense>
       <Card>
         <CardHeader>
@@ -41,28 +42,14 @@ export default function Home() {
   );
 }
 
-// ログイン中のユーザー名とログアウトボタンを表示する（Cookie を読むので <Suspense> の中に置く）
-async function UserName() {
+// ログイン済みの人を /recipes へ移動させる（Cookie を読むので <Suspense> の中に置く）
+async function RedirectIfLoggedIn() {
   const session = await auth();
 
-  if (!session?.user) {
-    return null;
+  if (session?.user) {
+    redirect("/recipes");
   }
-  return (
-    <div className="flex items-center justify-between">
-      <p className="text-sm">{session.user.name}さんでログイン中</p>
-      <form
-        action={async () => {
-          "use server";
-          await signOut();
-        }}
-      >
-        <Button size="sm" variant="outline">
-          ログアウト
-        </Button>
-      </form>
-    </div>
-  );
+  return null;
 }
 
 // ログインしていない人にだけログインボタンを表示する（Cookie を読むので <Suspense> の中に置く）
