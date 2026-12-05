@@ -1,5 +1,8 @@
 "use client";
+import { useRef } from "react";
+import { Play } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { formatTime } from "@/lib/time";
 
 type Step = {
@@ -20,11 +23,35 @@ export function RecipePlayer({
   steps: Step[];
   children: React.ReactNode;
 }) {
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  // 埋め込んだ Youtube に命令を送り、指定した秒数から再生する
+  function seekTo(seconds: number) {
+    const player = iframeRef.current?.contentWindow;
+    if (!player) {
+      return;
+    }
+    const origin = "https://www.youtube-nocookie.com";
+    player.postMessage(
+      JSON.stringify({
+        event: "command",
+        func: "seekTo",
+        args: [seconds, true],
+      }),
+      origin,
+    );
+    player.postMessage(
+      JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+      origin,
+    );
+  }
+
   return (
     <>
       {videoId && (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+          ref={iframeRef}
+          src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1`}
           title={title}
           allowFullScreen
           className="aspect-video w-full"
@@ -34,11 +61,19 @@ export function RecipePlayer({
       <h2>手順</h2>
       <ol>
         {steps.map((step) => (
-          <li key={step.id}>
+          <li key={step.id} className="flex items-start gap-2 py-2">
             {step.startSeconds !== null && (
-              <span>{formatTime(step.startSeconds)}</span>
+              <Button
+                variant="outline"
+                size="sm"
+                className="shrink-0 rounded-full border-orange-600 font-mono text-orange-600"
+                onClick={() => seekTo(step.startSeconds!)}
+              >
+                <Play />
+                {formatTime(step.startSeconds)}
+              </Button>
             )}
-            {step.text}
+            <span>{step.text}</span>
           </li>
         ))}
       </ol>
