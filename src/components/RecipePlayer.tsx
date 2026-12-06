@@ -57,26 +57,33 @@ export function RecipePlayer({
           className="aspect-video w-full"
         />
       )}
-      {children}
-      <h2>手順</h2>
-      <ol>
-        {steps.map((step) => (
-          <li key={step.id} className="flex items-start gap-2 py-2">
-            {step.startSeconds !== null && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="shrink-0 rounded-full border-orange-600 font-mono text-orange-600"
-                onClick={() => seekTo(step.startSeconds!)}
-              >
-                <Play />
-                {formatTime(step.startSeconds)}
-              </Button>
-            )}
-            <span>{step.text}</span>
-          </li>
-        ))}
-      </ol>
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-4">
+        {children}
+        <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
+          手順
+        </h2>
+        <ol>
+          {steps.map((step, index) => (
+            <li key={step.id} className="flex items-start gap-2 py-2">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
+                {index + 1}
+              </span>
+              {step.startSeconds !== null && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="shrink-0 rounded-full border-orange-600 font-mono text-orange-600"
+                  onClick={() => seekTo(step.startSeconds!)}
+                >
+                  <Play />
+                  {formatTime(step.startSeconds)}
+                </Button>
+              )}
+              <span>{step.text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </>
   );
 }

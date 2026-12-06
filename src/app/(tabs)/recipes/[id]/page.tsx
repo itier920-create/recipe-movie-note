@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { ChevronLeft, Pencil, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import { RecipePlayer } from "@/components/RecipePlayer";
+import { Button } from "@/components/ui/button";
 
 export default function Page({ params }: PageProps<"/recipes/[id]">) {
   return (
@@ -44,25 +45,43 @@ async function RecipeDetail({
 
   return (
     <div>
-      <Link href="/recipes">一覧に戻る</Link>
-      <Link href={`/recipes/${recipe.id}/edit`} aria-label="レシピを編集">
-        <Pencil />
-      </Link>
+      <div className="flex items-center justify-between px-4 py-2">
+        <Link href="/recipes" className="flex items-center gap-1 text-sm">
+          <ChevronLeft className="size-4" />
+          一覧に戻る
+        </Link>
+        <Link href={`/recipes/${recipe.id}/edit`} aria-label="レシピを編集">
+          <Pencil className="size-5" />
+        </Link>
+      </div>
       <RecipePlayer
         videoId={recipe.videoId}
         title={recipe.title}
         steps={recipe.steps}
       >
-        <h1>{recipe.title}</h1>
-        <p>{recipe.servings}人分</p>
-        <h2>材料</h2>
-        <Link href={`/recipes/${recipe.id}/shopping`}>
-          買い物リストに入れる
-        </Link>
+        <h1 className="text-2xl font-bold">{recipe.title}</h1>
+        <p className="w-fit rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-700">
+          {recipe.servings}人分
+        </p>
+        <div className="flex items-center justify-between">
+          <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
+            材料
+          </h2>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/recipes/${recipe.id}/shopping`}>
+              <ShoppingCart data-icon="inline-start" />
+              買い物リストに入れる
+            </Link>
+          </Button>
+        </div>
         <ul>
           {recipe.ingredients.map((ingredient) => (
-            <li key={ingredient.id}>
-              {ingredient.name} {ingredient.amountText}
+            <li
+              key={ingredient.id}
+              className="flex justify-between border-b border-dotted py-2"
+            >
+              <span>{ingredient.name}</span>
+              <span className="text-gray-600">{ingredient.amountText}</span>
             </li>
           ))}
         </ul>
