@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { Prisma } from "@/generated/prisma/client";
+import { parseAmountText } from "@/lib/amount";
 import { prisma } from "@/server/db";
 
 type CreateRecipeBody = {
@@ -9,8 +10,6 @@ type CreateRecipeBody = {
   ingredients: {
     name: string;
     amountText: string;
-    quantity?: number;
-    unit?: string;
     isSeasoning: boolean;
   }[];
   steps: {
@@ -60,7 +59,10 @@ export async function POST(request: Request) {
         servings: body.servings,
         ingredients: {
           create: body.ingredients.map((item, index) => ({
-            ...item,
+            name: item.name,
+            amountText: item.amountText,
+            ...parseAmountText(item.amountText),
+            isSeasoning: item.isSeasoning ?? false,
             sortOrder: index,
           })),
         },

@@ -58,15 +58,25 @@ export function scaleAmountText(text: string, ratio: number): string {
 }
 
 // 「大さじ1」から quantity（1）と unit（大さじ）を取り出す
+// 数字が先頭か末尾にあるときだけ取り出す（「塩分濃度1%の量」などは取り出さない）
 export function parseAmountText(text: string): {
   quantity: number | null;
   unit: string | null;
 } {
-  const match = text.match(/\d+と\d+\/\d+|\d+\/\d+|\d+(\.\d+)?/);
+  const normalized = text.normalize("NFKC").trim();
+  const match = normalized.match(/\d+と\d+\/\d+|\d+\/\d+|\d+(\.\d+)?/);
   if (match === null) {
     return { quantity: null, unit: null };
   }
-  const quantity = parseAmount(match[0]);
-  const unit = text.replace(match[0], "").trim();
-  return { quantity, unit: unit === "" ? null : unit };
+  const number = match[0];
+  let unit: string;
+  if (normalized.startsWith(number)) {
+    unit = normalized.slice(number.length);
+  } else if (normalized.endsWith(number)) {
+    unit = normalized.slice(0, -number.length);
+  } else {
+    return { quantity: null, unit: null };
+  }
+  unit = unit.trim();
+  return { quantity: parseAmount(number), unit: unit === "" ? null : unit };
 }
