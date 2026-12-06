@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -44,6 +45,9 @@ async function RecipeDetail({
   return (
     <div>
       <Link href="/recipes">一覧に戻る</Link>
+      <Link href={`/recipes/${recipe.id}/edit`} aria-label="レシピを編集">
+        <Pencil />
+      </Link>
       <RecipePlayer
         videoId={recipe.videoId}
         title={recipe.title}
