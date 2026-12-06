@@ -56,3 +56,17 @@ export function scaleAmountText(text: string, ratio: number): string {
     formatAmount(parseAmount(match) * ratio),
   );
 }
+
+// 「大さじ1」から quantity（1）と unit（大さじ）を取り出す
+export function parseAmountText(text: string): {
+  quantity: number | null;
+  unit: string | null;
+} {
+  const match = text.match(/\d+と\d+\/\d+|\d+\/\d+|\d+(\.\d+)?/);
+  if (match === null) {
+    return { quantity: null, unit: null };
+  }
+  const quantity = parseAmount(match[0]);
+  const unit = text.replace(match[0], "").trim();
+  return { quantity, unit: unit === "" ? null : unit };
+}

@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { parseAmountText } from "@/lib/amount";
 import { prisma } from "@/server/db";
 
 type UpdateRecipeBody = {
@@ -58,6 +59,7 @@ export async function PUT(
           create: body.ingredients.map((item, index) => ({
             name: item.name,
             amountText: item.amountText,
+            ...parseAmountText(item.amountText),
             sortOrder: index,
           })),
         },
