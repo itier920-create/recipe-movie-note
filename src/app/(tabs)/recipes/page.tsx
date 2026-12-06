@@ -38,7 +38,7 @@ async function RecipeList() {
   });
 
   return (
-    <ul className="grid grid-cols-2 gap-3 p-4">
+    <ul className="grid grid-cols-2 gap-3 p-4 pb-24">
       {recipes.map((recipe) => (
         <li key={recipe.id} className="overflow-hidden rounded-lg border">
           <Link href={`/recipes/${recipe.id}`}>
