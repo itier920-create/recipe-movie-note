@@ -1,26 +1,46 @@
 "use client";
 
-import { parseTime } from "@/lib/time";
+import { formatTime, parseTime } from "@/lib/time";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
-export default function RecipeForm() {
+type RecipeFormProps = {
+  recipe?: {
+    id: string;
+    title: string;
+    servings: number;
+    ingredients: { name: string; amountText: string }[];
+    steps: { text: string; startSeconds: number | null }[];
+  };
+};
+
+export default function RecipeForm({ recipe }: RecipeFormProps) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(recipe?.title ?? "");
   const [videoId, setVideoId] = useState("");
-  const [servings, setServings] = useState("");
+  const [servings, setServings] = useState(
+    recipe ? String(recipe.servings) : "",
+  );
   const [url, setUrl] = useState("");
   const [isExtracting, setIsExtracting] = useState(false);
-  const [ingredients, setIngredients] = useState([
-    { name: "", amountText: "" },
-  ]);
-  const [steps, setSteps] = useState([{ text: "", startTime: "" }]);
+  const [ingredients, setIngredients] = useState(
+    recipe?.ingredients ?? [{ name: "", amountText: "" }],
+  );
+  const [steps, setSteps] = useState(
+    recipe?.steps.map((step) => ({
+      text: step.text,
+      startTime:
+        step.startSeconds === null ? "" : formatTime(step.startSeconds),
+    })) ?? [{ text: "", startTime: "" }],
+  );
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const endpoint = recipe ? `/api/recipes/${recipe.id}` : "/api/recipes";
+    const method = recipe ? "PUT" : "POST";
     try {
-      const res = await fetch("/api/recipes", {
-        method: "POST",
+      const res = await fetch(endpoint, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
