@@ -1,6 +1,8 @@
 "use client";
-
+import { Button } from "@/components/ui/button";
 import { formatTime, parseTime } from "@/lib/time";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 
@@ -101,18 +103,22 @@ export default function RecipeForm({ recipe }: RecipeFormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      {!recipe && (
-        <>
-          <input
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="YouTube の URL"
-          />
-          <button type="button" onClick={handleExtract} disabled={isExtracting}>
-            {isExtracting ? "取り出し中..." : "AIで取り出す"}
-          </button>
-        </>
+      {recipe && (
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-2">
+          <Link href={`/recipes/${recipe.id}`} aria-label="レシピに戻る">
+            <ArrowLeft className="size-6" />
+          </Link>
+          <Button type="submit">保存</Button>
+        </div>
       )}
+      <input
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="YouTube の URL"
+      />
+      <button type="button" onClick={handleExtract} disabled={isExtracting}>
+        {isExtracting ? "取り出し中..." : "AIで取り出す"}
+      </button>
       <input value={title} onChange={(e) => setTitle(e.target.value)} />
       {!recipe && (
         <input value={videoId} onChange={(e) => setVideoId(e.target.value)} />
@@ -189,7 +195,7 @@ export default function RecipeForm({ recipe }: RecipeFormProps) {
       >
         手順を追加
       </button>
-      <button type="submit">{recipe ? "保存" : "登録"}</button>
+      {!recipe && <button type="submit">登録</button>}
     </form>
   );
 }
