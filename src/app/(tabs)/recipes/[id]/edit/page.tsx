@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 
-import RecipeForm from "../../new/RecipeForm";
+import { RecipeForm } from "@/components/RecipeForm";
 
 export default function Page({ params }: PageProps<"/recipes/[id]/edit">) {
   return (

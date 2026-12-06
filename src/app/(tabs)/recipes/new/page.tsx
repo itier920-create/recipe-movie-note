@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { auth } from "@/auth";
 
-import RecipeForm from "./RecipeForm";
+import { RecipeForm } from "@/components/RecipeForm";
 
 export default function Page() {
   return (

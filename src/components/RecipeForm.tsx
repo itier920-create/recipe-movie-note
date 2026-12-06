@@ -16,7 +16,7 @@ type RecipeFormProps = {
   };
 };
 
-export default function RecipeForm({ recipe }: RecipeFormProps) {
+export function RecipeForm({ recipe }: RecipeFormProps) {
   const router = useRouter();
   const [title, setTitle] = useState(recipe?.title ?? "");
   const [videoId, setVideoId] = useState("");
