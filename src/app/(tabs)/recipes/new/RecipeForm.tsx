@@ -101,16 +101,22 @@ export default function RecipeForm({ recipe }: RecipeFormProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <input
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="YouTube の URL"
-      />
-      <button type="button" onClick={handleExtract} disabled={isExtracting}>
-        {isExtracting ? "取り出し中..." : "AIで取り出す"}
-      </button>
+      {!recipe && (
+        <>
+          <input
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="YouTube の URL"
+          />
+          <button type="button" onClick={handleExtract} disabled={isExtracting}>
+            {isExtracting ? "取り出し中..." : "AIで取り出す"}
+          </button>
+        </>
+      )}
       <input value={title} onChange={(e) => setTitle(e.target.value)} />
-      <input value={videoId} onChange={(e) => setVideoId(e.target.value)} />
+      {!recipe && (
+        <input value={videoId} onChange={(e) => setVideoId(e.target.value)} />
+      )}
       <input
         type="number"
         value={servings}
@@ -183,7 +189,7 @@ export default function RecipeForm({ recipe }: RecipeFormProps) {
       >
         手順を追加
       </button>
-      <button type="submit">登録</button>
+      <button type="submit">{recipe ? "保存" : "登録"}</button>
     </form>
   );
 }
