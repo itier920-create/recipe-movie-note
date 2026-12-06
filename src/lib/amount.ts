@@ -80,3 +80,21 @@ export function parseAmountText(text: string): {
   unit = unit.trim();
   return { quantity: parseAmount(number), unit: unit === "" ? null : unit };
 }
+
+// 数字の前に付ける単位
+const PREFIX_UNITS = ["大さじ", "小さじ", "カップ"];
+
+// 数と単位を「大さじ2」「300g」のような表示用の文字にする
+export function formatQuantityWithUnit(
+  quantity: number,
+  unit: string | null,
+): string {
+  const amount = formatAmount(quantity);
+  if (unit === null) {
+    return amount;
+  }
+  if (PREFIX_UNITS.includes(unit)) {
+    return `${unit}${amount}`;
+  }
+  return `${amount}${unit}`;
+}

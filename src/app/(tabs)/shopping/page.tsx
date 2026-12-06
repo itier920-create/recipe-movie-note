@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import type { ShoppingItem } from "@/generated/prisma/client";
-import { formatAmount } from "@/lib/amount";
+import { formatQuantityWithUnit } from "@/lib/amount";
 import { CheckItem } from "./CheckItem";
 import { DeleteCheckedButton } from "./DeleteCheckedButton";
 
@@ -41,7 +41,7 @@ async function ShoppingList() {
             <span className="text-muted-foreground">
               {group.quantity === null
                 ? group.amountText
-                : `${formatAmount(group.quantity)}${group.unit ?? ""}`}
+                : formatQuantityWithUnit(group.quantity, group.unit)}
             </span>
           </li>
         ))}
