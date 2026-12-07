@@ -30,14 +30,11 @@ async function ShoppingAdd({ params }: { params: Promise<{ id: string }> }) {
     notFound();
   }
   return (
-    <div>
-      <h1>{recipe.title}</h1>
-      <p>元のレシピ: {recipe.servings}人分</p>
-      <ShoppingForm
-        recipeId={recipe.id}
-        servings={recipe.servings}
-        ingredients={recipe.ingredients}
-      ></ShoppingForm>
-    </div>
+    <ShoppingForm
+      recipeId={recipe.id}
+      title={recipe.title}
+      servings={recipe.servings}
+      ingredients={recipe.ingredients}
+    />
   );
 }
