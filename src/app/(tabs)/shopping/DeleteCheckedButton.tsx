@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -25,6 +26,7 @@ export function DeleteCheckedButton({ hasChecked }: Props) {
 
   return (
     <Button variant="destructive" disabled={!hasChecked} onClick={handleClick}>
+      <Trash2 />
       チェックした物を削除
     </Button>
   );

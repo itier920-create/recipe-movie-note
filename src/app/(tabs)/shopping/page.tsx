@@ -30,26 +30,37 @@ async function ShoppingList() {
 
   const groups = groupItems(items);
   const hasChecked = groups.some((group) => group.isChecked);
+  const remainingCount = groups.filter((group) => !group.isChecked).length;
 
   return (
-    <>
-      <ul className="divide-y p-4">
+    <div className="mx-auto max-w-2xl">
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-2">
+        <h1 className="text-lg font-bold">買い物リスト</h1>
+        <DeleteCheckedButton hasChecked={hasChecked} />
+      </div>
+      <div className="px-4 pt-4">
+        <p className="w-fit rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-700">
+          残り {remainingCount}品
+        </p>
+      </div>
+      <ul className="px-4 pb-4">
         {groups.map((group) => (
-          <li key={group.key} className="flex items-center gap-3 py-2">
-            <CheckItem ids={group.ids} isChecked={group.isChecked} />
-            <span className="flex-1">{group.name}</span>
-            <span className="text-muted-foreground">
-              {group.quantity === null
-                ? group.amountText
-                : formatQuantityWithUnit(group.quantity, group.unit)}
-            </span>
+          <li key={group.key} className="border-b border-dotted">
+            <label
+              className={`flex items-center gap-3 py-2 ${group.isChecked ? "text-gray-400 line-through" : ""}`}
+            >
+              <CheckItem ids={group.ids} isChecked={group.isChecked} />
+              <span className="flex-1">{group.name}</span>
+              <span>
+                {group.quantity === null
+                  ? group.amountText
+                  : formatQuantityWithUnit(group.quantity, group.unit)}
+              </span>
+            </label>
           </li>
         ))}
       </ul>
-      <div className="px-4">
-        <DeleteCheckedButton hasChecked={hasChecked} />
-      </div>
-    </>
+    </div>
   );
 }
 
