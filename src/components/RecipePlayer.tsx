@@ -54,7 +54,7 @@ export function RecipePlayer({
           src={`https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1`}
           title={title}
           allowFullScreen
-          className="aspect-video w-full"
+          className="sticky top-0 z-10 aspect-video w-full"
         />
       )}
       <div className="mx-auto max-w-2xl space-y-4 px-4 py-4">

@@ -44,7 +44,7 @@ async function RecipeDetail({
   }
 
   return (
-    <div>
+    <div className="mx-auto max-w-2xl">
       <div className="flex items-center justify-between px-4 py-2">
         <Link href="/recipes" className="flex items-center gap-1 text-sm">
           <ChevronLeft className="size-4" />
