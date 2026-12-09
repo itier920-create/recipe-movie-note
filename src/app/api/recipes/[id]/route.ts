@@ -76,3 +76,23 @@ export async function PUT(
   });
   return Response.json(updated);
 }
+
+export async function DELETE(
+  _request: Request,
+  ctx: RouteContext<"/api/recipes/[id]">,
+) {
+  const { id } = await ctx.params;
+
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json({ error: "ログインしてください" }, { status: 401 });
+  }
+
+  const recipe = await prisma.recipe.findUnique({ where: { id } });
+  if (!recipe || recipe.userId !== session.user.id) {
+    return Response.json({ error: "レシピが見つかりません" }, { status: 404 });
+  }
+
+  await prisma.recipe.delete({ where: { id } });
+  return new Response(null, { status: 204 });
+}

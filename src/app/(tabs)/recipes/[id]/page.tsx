@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import { RecipePlayer } from "@/components/RecipePlayer";
 import { Button } from "@/components/ui/button";
+import { DeleteRecipeButton } from "./DeleteRecipeButton";
 
 export default function Page({ params }: PageProps<"/recipes/[id]">) {
   return (
@@ -45,14 +46,17 @@ async function RecipeDetail({
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="flex items-center justify-between px-4 py-2">
+      <div className="flex items-center justify-between px-4 pt-2 pb-4">
         <Link href="/recipes" className="flex items-center gap-1 text-sm">
           <ChevronLeft className="size-4" />
           一覧に戻る
         </Link>
-        <Link href={`/recipes/${recipe.id}/edit`} aria-label="レシピを編集">
-          <Pencil className="size-5" />
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href={`/recipes/${recipe.id}/edit`} aria-label="レシピを編集">
+            <Pencil className="size-5" />
+          </Link>
+          <DeleteRecipeButton id={recipe.id} title={recipe.title} />
+        </div>
       </div>
       <RecipePlayer
         videoId={recipe.videoId}
