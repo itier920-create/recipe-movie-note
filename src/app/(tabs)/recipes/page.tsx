@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, SearchX } from "lucide-react";
+import { Plus, SearchX, Utensils } from "lucide-react";
 
 import { auth } from "@/auth";
+import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/server/db";
 import { SearchForm } from "./SearchForm";
@@ -62,21 +63,22 @@ async function RecipeList({
     orderBy: { createdAt: sort === "old" ? "asc" : "desc" },
   });
 
-  if (recipes.length === 0 && keyword) {
-    return (
-      <div className="flex flex-col items-center px-4 py-16 text-center">
-        <div className="flex size-16 items-center justify-center rounded-full bg-orange-100">
-          <SearchX className="size-8 text-orange-700" />
-        </div>
-        <p className="mt-4 text-sm font-medium">
-          「{keyword}」を含むレシピは見つかりませんでした
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          別のレシピ名や材料名で検索してみてください
-        </p>
-      </div>
+  if (recipes.length === 0) {
+    return keyword ? (
+      <EmptyState
+        icon={SearchX}
+        title={`「${keyword}」を含むレシピは見つかりませんでした`}
+        description="別のレシピ名や材料名で検索してみてください"
+      />
+    ) : (
+      <EmptyState
+        icon={Utensils}
+        title="レシピがまだありません"
+        description="右下の＋ボタンからレシピを追加できます"
+      />
     );
   }
+
   return (
     <>
       {keyword && (

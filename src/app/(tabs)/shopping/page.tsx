@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import { ShoppingCart } from "lucide-react";
 
 import { auth } from "@/auth";
+import { EmptyState } from "@/components/EmptyState";
 import { prisma } from "@/server/db";
 import type { ShoppingItem } from "@/generated/prisma/client";
 import { formatQuantityWithUnit } from "@/lib/amount";
@@ -38,28 +40,35 @@ async function ShoppingList() {
         <h1 className="text-lg font-bold">買い物リスト</h1>
         <DeleteCheckedButton hasChecked={hasChecked} />
       </div>
-      <div className="px-4 pt-4">
-        <p className="w-fit rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-700">
-          残り {remainingCount}品
-        </p>
-      </div>
-      <ul className="px-4 pb-4">
-        {groups.map((group) => (
-          <li key={group.key} className="border-b border-dotted">
-            <label
-              className={`flex items-center gap-3 py-2 ${group.isChecked ? "text-gray-400 line-through" : ""}`}
-            >
-              <CheckItem ids={group.ids} isChecked={group.isChecked} />
-              <span className="flex-1">{group.name}</span>
-              <span>
-                {group.quantity === null
-                  ? group.amountText
-                  : formatQuantityWithUnit(group.quantity, group.unit)}
-              </span>
-            </label>
-          </li>
-        ))}
-      </ul>
+
+      {groups.length === 0 ? (
+        <EmptyState icon={ShoppingCart} title="買い物リストは空です" />
+      ) : (
+        <>
+          <div className="px-4 pt-4">
+            <p className="w-fit rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-700">
+              残り {remainingCount}品
+            </p>
+          </div>
+          <ul className="px-4 pb-4">
+            {groups.map((group) => (
+              <li key={group.key} className="border-b border-dotted">
+                <label
+                  className={`flex items-center gap-3 py-2 ${group.isChecked ? "text-gray-400 line-through" : ""}`}
+                >
+                  <CheckItem ids={group.ids} isChecked={group.isChecked} />
+                  <span className="flex-1">{group.name}</span>
+                  <span>
+                    {group.quantity === null
+                      ? group.amountText
+                      : formatQuantityWithUnit(group.quantity, group.unit)}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
