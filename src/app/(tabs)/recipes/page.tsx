@@ -12,7 +12,7 @@ import { SearchForm } from "./SearchForm";
 export default function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string | string[]; sort?: string }>;
 }) {
   return (
     <main className="mx-auto max-w-2xl">
@@ -41,15 +41,14 @@ export default function Page({
 async function RecipeList({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string | string[]; sort?: string }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) {
     return null;
   }
   const { q, sort } = await searchParams;
-  const keyword = q?.trim();
-
+  const keyword = typeof q === "string" ? q.trim() : undefined;
   const recipes = await prisma.recipe.findMany({
     where: {
       userId: session.user.id,
