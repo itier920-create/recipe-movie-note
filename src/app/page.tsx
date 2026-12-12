@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { redirect } from "next/navigation";
+import { io } from "next/cache";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -185,6 +186,7 @@ export default function Home() {
 
 // ログイン済みの人を /recipes へ移動させる（Cookie を読むので <Suspense> の中に置く）
 async function RedirectIfLoggedIn() {
+  await io();
   const session = await auth();
 
   if (session?.user) {
@@ -195,6 +197,7 @@ async function RedirectIfLoggedIn() {
 
 // ログインしていない人にだけログインボタンを表示する（Cookie を読むので <Suspense> の中に置く）
 async function LoginButtons() {
+  await io();
   const session = await auth();
 
   if (session?.user) {
