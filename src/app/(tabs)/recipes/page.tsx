@@ -98,12 +98,17 @@ async function RecipeList({
     },
   });
 
+  const isFiltering = Boolean(keyword) || tagIds.length > 0;
   if (recipes.length === 0) {
-    return keyword ? (
+    return isFiltering ? (
       <EmptyState
         icon={SearchX}
-        title={`「${keyword}」を含むレシピは見つかりませんでした`}
-        description="別のレシピ名や材料名で検索してみてください"
+        title={
+          keyword
+            ? `「${keyword}」を含むレシピは見つかりませんでした`
+            : "選んだタグのレシピは見つかりませんでした"
+        }
+        description="別のタグで探すか、絞り込みを外してください"
       />
     ) : (
       <EmptyState
@@ -116,7 +121,7 @@ async function RecipeList({
 
   return (
     <>
-      {keyword && (
+      {isFiltering && (
         <p className="px-4 pt-3 text-sm text-muted-foreground">
           {recipes.length}件
         </p>
