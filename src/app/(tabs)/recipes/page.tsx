@@ -86,7 +86,7 @@ async function RecipeList({
         </p>
       )}
       <ul className="grid grid-cols-2 gap-3 p-4 pb-24">
-        {recipes.map((recipe) => (
+        {recipes.map((recipe, index) => (
           <li key={recipe.id} className="overflow-hidden rounded-lg border">
             <Link href={`/recipes/${recipe.id}`}>
               <div className="relative aspect-video bg-muted">
@@ -96,6 +96,8 @@ async function RecipeList({
                     alt=""
                     fill
                     sizes="50vw"
+                    // スマホで最初に見える枚数。列の数を変えたら見直す
+                    loading={index < 4 ? "eager" : "lazy"}
                     className="object-cover"
                   />
                 )}
