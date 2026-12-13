@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowUpDown, Search, X } from "lucide-react";
 
@@ -32,9 +32,7 @@ export function SearchForm() {
 
   return (
     <div className="flex flex-1 items-center gap-2">
-      {/* URLのqが変わったら入力欄を作り直し、欄の文字をURLにそろえる */}
       <KeywordInput
-        key={q}
         initialKeyword={q}
         onSearch={(value) => updateParams("q", value)}
       />
@@ -58,13 +56,27 @@ type KeywordInputProps = {
 
 function KeywordInput({ initialKeyword, onSearch }: KeywordInputProps) {
   const [keyword, setKeyword] = useState(initialKeyword);
+  // 打ち終わるのを待つタイマーの番号。描き直しても消えないように useRef にしまう
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function cancelTimer() {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }
+
+  function handleChange(value: string) {
+    setKeyword(value);
+    cancelTimer();
+    timerRef.current = setTimeout(() => onSearch(value.trim()), 300);
+  }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    cancelTimer();
     onSearch(keyword.trim());
   }
 
   function handleClear() {
+    cancelTimer();
     setKeyword("");
     onSearch("");
   }
@@ -74,7 +86,7 @@ function KeywordInput({ initialKeyword, onSearch }: KeywordInputProps) {
       <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={keyword}
-        onChange={(e) => setKeyword(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder="名前や材料で検索"
         enterKeyHint="search"
         aria-label="レシピを検索"
