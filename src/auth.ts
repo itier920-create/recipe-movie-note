@@ -14,6 +14,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       name: "ゲスト",
       credentials: {},
       authorize: async () => {
+        // 0.期限が過ぎたお試しユーザーを消す（レシピなどのデータも Cascade で一緒に消える）
+        await prisma.user.deleteMany({
+          where: {
+            isGuest: true,
+            guestExpiresAt: { lt: new Date() },
+          },
+        });
+
         // 1.期限の日時を作る（今から7日後。アプリを一通り試すには十分で、使われないデータを長く残さない日数）
         const expiresAt = new Date();
         expiresAt.setDate(expiresAt.getDate() + 7);
@@ -40,6 +48,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     jwt({ token, user }) {
       if (user) {
         token.isGuest = user.isGuest;
+        // お試しユーザーなら、期限を数字（ミリ秒）で札に入れておく
+        if (user.guestExpiresAt) {
+          token.guestExpiresAt = user.guestExpiresAt.getTime();
+        }
+      }
+      // お試しの期限を過ぎていたら null を返してログアウトさせる（DB の User はもう消えているかもしれないため）
+      if (token.guestExpiresAt && Date.now() > token.guestExpiresAt) {
+        return null;
       }
       return token;
     },
