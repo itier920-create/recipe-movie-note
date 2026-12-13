@@ -2,13 +2,23 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, Tag } from "lucide-react";
+import { Check, ListFilter, Tag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+type Category = { id: string; name: string };
+
 type TagFilterProps = {
-  categories: { id: string; name: string }[];
+  categories: Category[];
 };
 
 export function TagFilter({ categories }: TagFilterProps) {
@@ -19,19 +29,25 @@ export function TagFilter({ categories }: TagFilterProps) {
     .filter((id) => id);
   const [isOpen, setIsOpen] = useState(selectedIds.length > 0);
 
-  // 押したタグが選ばれていれば外し、なければ足して、URL の tag を書き換える
-  function toggleTag(id: string) {
-    const nextIds = selectedIds.includes(id)
-      ? selectedIds.filter((selectedId) => selectedId !== id)
-      : [...selectedIds, id];
+  // 選んだタグの id を URL の tag に入れる(空なら tag を消す)。他の条件は残す
+  function applyTags(ids: string[]) {
     const params = new URLSearchParams(searchParams);
-    if (nextIds.length > 0) {
-      params.set("tag", nextIds.join(","));
+    if (ids.length > 0) {
+      params.set("tag", ids.join(","));
     } else {
       params.delete("tag");
     }
     const query = params.toString();
     router.replace(query ? `/recipes?${query}` : "/recipes");
+  }
+
+  // 押したタグが選ばれていれば外し、なければ足す
+  function toggleTag(id: string) {
+    applyTags(
+      selectedIds.includes(id)
+        ? selectedIds.filter((selectedId) => selectedId !== id)
+        : [...selectedIds, id],
+    );
   }
 
   return (
@@ -52,7 +68,12 @@ export function TagFilter({ categories }: TagFilterProps) {
         <Tag />
       </Button>
       {isOpen && (
-        <div className="flex basis-full gap-2 overflow-x-auto">
+        <div className="flex basis-full items-center gap-2 overflow-x-auto">
+          <TagSelectSheet
+            categories={categories}
+            selectedIds={selectedIds}
+            onApply={applyTags}
+          />
           {categories.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               タグがまだありません
@@ -81,5 +102,90 @@ export function TagFilter({ categories }: TagFilterProps) {
         </div>
       )}
     </>
+  );
+}
+
+type TagSelectSheetProps = {
+  categories: Category[];
+  selectedIds: string[];
+  onApply: (ids: string[]) => void;
+};
+
+// ☷ を押すと出る「タグを選択」画面。チェックしてから「適用」で絞り込む
+function TagSelectSheet({
+  categories,
+  selectedIds,
+  onApply,
+}: TagSelectSheetProps) {
+  const [open, setOpen] = useState(false);
+  const [checkedIds, setCheckedIds] = useState(selectedIds);
+
+  // 開くたびに、チェックを今の絞り込みにそろえる(キャンセルした分を戻す)
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) setCheckedIds(selectedIds);
+    setOpen(nextOpen);
+  }
+
+  function toggle(id: string) {
+    setCheckedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  function handleApply() {
+    onApply(checkedIds);
+    setOpen(false);
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={handleOpenChange}>
+      <SheetTrigger
+        aria-label="タグを選択"
+        className="shrink-0 rounded-full border p-1.5"
+      >
+        <ListFilter className="size-4" />
+      </SheetTrigger>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>タグを選択</SheetTitle>
+        </SheetHeader>
+        <div className="flex justify-end px-4">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setCheckedIds([])}
+            disabled={checkedIds.length === 0}
+            className="text-orange-700"
+          >
+            全てクリア
+          </Button>
+        </div>
+        <ul className="flex-1 overflow-y-auto px-4">
+          {categories.length === 0 && (
+            <li className="text-sm text-gray-400">タグはまだありません</li>
+          )}
+          {categories.map((category) => (
+            <li key={category.id}>
+              <label className="flex items-center gap-3 py-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-orange-600"
+                  checked={checkedIds.includes(category.id)}
+                  onChange={() => toggle(category.id)}
+                />
+                {category.name}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <SheetFooter className="flex-row justify-end">
+          <Button variant="ghost" onClick={() => setOpen(false)}>
+            キャンセル
+          </Button>
+          <Button onClick={handleApply}>適用</Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }
