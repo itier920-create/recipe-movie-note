@@ -12,7 +12,11 @@ import { SearchForm } from "./SearchForm";
 export default function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; sort?: string }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    sort?: string;
+    tag?: string | string[];
+  }>;
 }) {
   return (
     <main className="mx-auto max-w-2xl">
@@ -41,17 +45,25 @@ export default function Page({
 async function RecipeList({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[]; sort?: string }>;
+  searchParams: Promise<{
+    q?: string | string[];
+    sort?: string;
+    tag?: string | string[];
+  }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) {
     return null;
   }
-  const { q, sort } = await searchParams;
+  const { q, sort, tag } = await searchParams;
   const keyword = typeof q === "string" ? q.trim() : undefined;
+  const tagIds =
+    typeof tag === "string" ? tag.split(",").filter((id) => id) : [];
   const recipes = await prisma.recipe.findMany({
     where: {
       userId: session.user.id,
+      categories:
+        tagIds.length > 0 ? { some: { id: { in: tagIds } } } : undefined,
       OR: keyword
         ? [
             { title: { contains: keyword } },
@@ -60,6 +72,12 @@ async function RecipeList({
         : undefined,
     },
     orderBy: { createdAt: sort === "old" ? "asc" : "desc" },
+    include: {
+      categories: {
+        orderBy: { name: "asc" },
+        select: { id: true, name: true },
+      },
+    },
   });
 
   if (recipes.length === 0) {
@@ -102,7 +120,23 @@ async function RecipeList({
                   />
                 )}
               </div>
-              <p className="p-2 text-sm font-medium">{recipe.title}</p>
+              <div className="space-y-1 p-2">
+                <p className="text-sm font-medium">{recipe.title}</p>
+                <div className="flex flex-wrap gap-1">
+                  {recipe.categories.length === 0 ? (
+                    <span className="text-xs text-gray-400">なし</span>
+                  ) : (
+                    recipe.categories.map((category) => (
+                      <span
+                        key={category.id}
+                        className="rounded-md border px-1.5 py-0.5 text-xs"
+                      >
+                        {category.name}
+                      </span>
+                    ))
+                  )}
+                </div>
+              </div>
             </Link>
           </li>
         ))}
