@@ -33,7 +33,7 @@ model Recipe {
   userId    String
   title     String   @db.VarChar(100) // ユーザーが付けるレシピ名（初期値は動画タイトル）
   videoId   String?  @db.VarChar(20) // YouTube の動画ID（手入力レシピ用に空も許可）
-  servings  Int      @default(2) // 何人分（買い物リストの計算に使う）
+  servings  Float    @default(2) // 何人分。0.5刻み（3〜4人前なら3.5）。買い物リストの計算に使う
   memo      String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

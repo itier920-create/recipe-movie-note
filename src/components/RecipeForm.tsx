@@ -167,6 +167,8 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
             <Input
               id="servings"
               type="number"
+              step={0.5}
+              min={0.5}
               value={servings}
               onChange={(e) => setServings(e.target.value)}
               className="w-20"
