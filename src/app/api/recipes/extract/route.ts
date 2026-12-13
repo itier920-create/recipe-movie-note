@@ -12,6 +12,8 @@ type SavedResult = RecipeExtraction & { title: string };
 
 const DAILY_LIMIT = 10;
 const GUEST_DAILY_LIMIT = 3;
+// AI 取り出しの結果を取っておく日数。回数制限で直近24時間の件数を数えるので、1日より短くしない
+const KEEP_DAYS = 7;
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -35,6 +37,12 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  await prisma.aiExtraction.deleteMany({
+    where: {
+      createdAt: { lt: new Date(Date.now() - KEEP_DAYS * 24 * 60 * 60 * 1000) },
+    },
+  });
 
   const saved = await prisma.aiExtraction.findUnique({
     where: { userId_videoId: { userId, videoId } },

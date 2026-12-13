@@ -75,7 +75,7 @@ model RecipeStep {
   @@index([recipeId, sortOrder])
 }
 
-// ===== AI 抽出の記録（30日で削除する）=====
+// ===== AI 抽出の記録（7日で削除する）=====
 model AiExtraction {
   id        String   @id @default(cuid())
   userId    String
