@@ -2,9 +2,20 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -80,6 +91,17 @@ export function EditTagsButton({
     setNewName("");
   }
 
+  async function handleDelete(id: string) {
+    const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      toast.error("タグを削除できませんでした");
+      return;
+    }
+    setCategories((prev) => prev.filter((c) => c.id !== id));
+    setCheckedIds((prev) => prev.filter((x) => x !== id));
+    router.refresh();
+  }
+
   async function handleSave() {
     setIsSaving(true);
     const res = await fetch(`/api/recipes/${recipeId}/categories`, {
@@ -140,8 +162,8 @@ export function EditTagsButton({
             <li className="text-sm text-gray-400">タグはまだありません</li>
           )}
           {categories.map((category) => (
-            <li key={category.id}>
-              <label className="flex items-center gap-3 py-2">
+            <li key={category.id} className="flex items-center justify-between">
+              <label className="flex flex-1 items-center gap-3 py-2">
                 <input
                   type="checkbox"
                   className="size-4 accent-orange-600"
@@ -150,6 +172,29 @@ export function EditTagsButton({
                 />
                 {category.name}
               </label>
+              <AlertDialog>
+                <AlertDialogTrigger aria-label={`${category.name}を削除`}>
+                  <Trash2 className="size-4 text-destructive" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>タグの削除</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      「{category.name}
+                      」を削除しますか？このタグが付いたレシピからも外れます。
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>キャンセル</AlertDialogCancel>
+                    <AlertDialogAction
+                      variant="destructive"
+                      onClick={() => handleDelete(category.id)}
+                    >
+                      削除
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </li>
           ))}
         </ul>
