@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ListFilter, Tag } from "lucide-react";
+import { Check, Eye, EyeOff, ListFilter, Tag } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -27,18 +27,24 @@ export function TagFilter({ categories }: TagFilterProps) {
   const selectedIds = (searchParams.get("tag") ?? "")
     .split(",")
     .filter((id) => id);
-  const [isOpen, setIsOpen] = useState(selectedIds.length > 0);
+  const showTags = searchParams.get("showTags") === "1";
+  const [isOpen, setIsOpen] = useState(selectedIds.length > 0 || showTags);
 
-  // 選んだタグの id を URL の tag に入れる(空なら tag を消す)。他の条件は残す
-  function applyTags(ids: string[]) {
+  // URLの「?」以降のうち、nameだけを書き換える(空なら消す)。他の条件は残す
+  function updateParams(name: string, value: string) {
     const params = new URLSearchParams(searchParams);
-    if (ids.length > 0) {
-      params.set("tag", ids.join(","));
+    if (value) {
+      params.set(name, value);
     } else {
-      params.delete("tag");
+      params.delete(name);
     }
     const query = params.toString();
     router.replace(query ? `/recipes?${query}` : "/recipes");
+  }
+
+  // 選んだタグの id を URL の tag に入れる(空なら tag を消す)
+  function applyTags(ids: string[]) {
+    updateParams("tag", ids.join(","));
   }
 
   // 押したタグが選ばれていれば外し、なければ足す
@@ -74,6 +80,22 @@ export function TagFilter({ categories }: TagFilterProps) {
             selectedIds={selectedIds}
             onApply={applyTags}
           />
+          <button
+            type="button"
+            onClick={() => updateParams("showTags", showTags ? "" : "1")}
+            aria-label={showTags ? "カードのタグを隠す" : "カードのタグを表示"}
+            aria-pressed={showTags}
+            className={cn(
+              "shrink-0 rounded-full border p-1.5",
+              showTags && "border-orange-600 bg-orange-100 text-orange-700",
+            )}
+          >
+            {showTags ? (
+              <Eye className="size-4" />
+            ) : (
+              <EyeOff className="size-4" />
+            )}
+          </button>
           {categories.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               タグがまだありません

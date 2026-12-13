@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, SearchX, Utensils } from "lucide-react";
+import { Plus, SearchX, Tag, Utensils } from "lucide-react";
 
 import { auth } from "@/auth";
 import { EmptyState } from "@/components/EmptyState";
@@ -17,6 +17,7 @@ export default function Page({
     q?: string | string[];
     sort?: string;
     tag?: string | string[];
+    showTags?: string;
   }>;
 }) {
   return (
@@ -67,16 +68,18 @@ async function RecipeList({
     q?: string | string[];
     sort?: string;
     tag?: string | string[];
+    showTags?: string;
   }>;
 }) {
   const session = await auth();
   if (!session?.user?.id) {
     return null;
   }
-  const { q, sort, tag } = await searchParams;
+  const { q, sort, tag, showTags } = await searchParams;
   const keyword = typeof q === "string" ? q.trim() : undefined;
   const tagIds =
     typeof tag === "string" ? tag.split(",").filter((id) => id) : [];
+  const isTagsVisible = showTags === "1";
   const recipes = await prisma.recipe.findMany({
     where: {
       userId: session.user.id,
@@ -145,20 +148,23 @@ async function RecipeList({
               </div>
               <div className="space-y-1 p-2">
                 <p className="text-sm font-medium">{recipe.title}</p>
-                <div className="flex flex-wrap gap-1">
-                  {recipe.categories.length === 0 ? (
-                    <span className="text-xs text-gray-400">なし</span>
-                  ) : (
-                    recipe.categories.map((category) => (
-                      <span
-                        key={category.id}
-                        className="rounded-md border px-1.5 py-0.5 text-xs"
-                      >
-                        {category.name}
-                      </span>
-                    ))
-                  )}
-                </div>
+                {isTagsVisible && (
+                  <div className="flex flex-wrap items-center gap-1">
+                    <Tag className="size-3 shrink-0 text-muted-foreground" />
+                    {recipe.categories.length === 0 ? (
+                      <span className="text-xs text-gray-400">なし</span>
+                    ) : (
+                      recipe.categories.map((category) => (
+                        <span
+                          key={category.id}
+                          className="rounded-md border px-1.5 py-0.5 text-xs"
+                        >
+                          {category.name}
+                        </span>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
             </Link>
           </li>
