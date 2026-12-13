@@ -1,4 +1,5 @@
 import { Menu } from "lucide-react";
+import { io } from "next/cache";
 
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 
 // ログイン後の画面の上に出すヘッダー。3本線を押すと左からメニューが出る
 export async function AppHeader() {
+  await io();
   const session = await auth();
 
   if (!session?.user) {
