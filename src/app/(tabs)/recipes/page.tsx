@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { prisma } from "@/server/db";
 import { SearchForm } from "./SearchForm";
+import { TagFilter } from "./TagFilter";
 
 export default function Page({
   searchParams,
@@ -20,9 +21,12 @@ export default function Page({
 }) {
   return (
     <main className="mx-auto max-w-2xl">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-2">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-background px-4 py-2">
         <Suspense>
           <SearchForm />
+        </Suspense>
+        <Suspense>
+          <TagFilterLoader />
         </Suspense>
       </div>
       <Suspense>
@@ -39,6 +43,20 @@ export default function Page({
       </Button>
     </main>
   );
+}
+
+// ログイン中の人のタグを名前順に取り、絞り込みの部品に渡す(Cookieを読むので<Suspense>の中に書く)
+async function TagFilterLoader() {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return null;
+  }
+  const categories = await prisma.category.findMany({
+    where: { userId: session.user.id },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true },
+  });
+  return <TagFilter categories={categories} />;
 }
 
 // ログイン中の人のレシピを新しい順（sort=old なら古い順）に並べる。検索欄に文字があれば(keyword)、名前か材料に含むものだけに絞る(Cookieを読むので<Suspense>の中に書く)
