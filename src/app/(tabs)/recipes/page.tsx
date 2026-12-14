@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Plus, SearchX, Tag, Utensils } from "lucide-react";
+import { BookOpen, Plus, SearchX, Tag, Utensils } from "lucide-react";
 
 import { auth } from "@/auth";
 import { EmptyState } from "@/components/EmptyState";
@@ -21,22 +21,46 @@ export default function Page({
   }>;
 }) {
   return (
-    <main className="mx-auto max-w-2xl">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-background px-4 py-2">
+    <main className="min-h-[calc(100dvh-7rem)] bg-[var(--list-bg)] [--list-bg:#faf1e6] dark:[--list-bg:var(--background)]">
+      <div className="relative bg-[radial-gradient(ellipse_at_10%_0%,#e77929,transparent_65%),linear-gradient(145deg,#d35014,#a63609)] text-white">
+        <h1 className="mx-auto flex max-w-6xl items-center gap-3 px-4 pt-4 pb-8 text-xl font-bold lg:px-8 lg:text-2xl">
+          <BookOpen aria-hidden className="size-6 lg:size-8" />
+          レシピ一覧
+        </h1>
+        <svg
+          aria-hidden="true"
+          className="absolute inset-x-0 -bottom-px h-5 w-full fill-[var(--list-bg)]"
+          viewBox="0 0 430 40"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 24C75 12 110 53 210 33S349-8 430 10V40H0Z" />
+        </svg>
+      </div>
+      <div className="mx-auto max-w-6xl px-4 lg:px-8">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-[var(--list-bg)] py-3 lg:gap-4 lg:py-5">
+          <Suspense>
+            <SearchForm />
+          </Suspense>
+          <Suspense>
+            <TagFilterLoader />
+          </Suspense>
+          <Button
+            asChild
+            className="hidden h-11 rounded-full bg-orange-700 px-6 text-white hover:bg-orange-800 lg:inline-flex"
+          >
+            <Link href="/recipes/new">
+              <Plus aria-hidden />
+              レシピを追加
+            </Link>
+          </Button>
+        </div>
         <Suspense>
-          <SearchForm />
-        </Suspense>
-        <Suspense>
-          <TagFilterLoader />
+          <RecipeList searchParams={searchParams} />
         </Suspense>
       </div>
-      <Suspense>
-        <RecipeList searchParams={searchParams} />
-      </Suspense>
-      {/* 右下に浮かぶ「＋」ボタン。下部タブの上に置き、押すとレシピ登録画面へ移動する */}
       <Button
         asChild
-        className="fixed right-4 bottom-20 size-14 rounded-full bg-orange-600 shadow-lg hover:bg-orange-700"
+        className="fixed right-4 bottom-20 z-20 size-14 rounded-full bg-orange-600 text-white shadow-lg hover:bg-orange-700 lg:hidden"
       >
         <Link href="/recipes/new" aria-label="レシピを追加">
           <Plus className="size-6" />
@@ -117,7 +141,7 @@ async function RecipeList({
       <EmptyState
         icon={Utensils}
         title="レシピがまだありません"
-        description="右下の＋ボタンからレシピを追加できます"
+        description="＋ボタンからレシピを追加できます"
       />
     );
   }
@@ -125,29 +149,35 @@ async function RecipeList({
   return (
     <>
       {isFiltering && (
-        <p className="px-4 pt-3 text-sm text-muted-foreground">
-          {recipes.length}件
-        </p>
+        <p className="pb-3 text-sm text-muted-foreground">{recipes.length}件</p>
       )}
-      <ul className="grid grid-cols-2 gap-3 p-4 pb-24">
+      <ul className="grid grid-cols-2 gap-3 pb-24 lg:grid-cols-3 lg:gap-6 lg:pb-8">
         {recipes.map((recipe, index) => (
-          <li key={recipe.id} className="overflow-hidden rounded-lg border">
-            <Link href={`/recipes/${recipe.id}`}>
+          <li
+            key={recipe.id}
+            className="min-w-0 overflow-hidden rounded-2xl bg-card shadow-sm transition-shadow hover:shadow-md"
+          >
+            <Link
+              className="block h-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-700"
+              href={`/recipes/${recipe.id}`}
+            >
               <div className="relative aspect-video bg-muted">
                 {recipe.videoId && (
                   <Image
                     src={`https://i.ytimg.com/vi/${recipe.videoId}/hqdefault.jpg`}
                     alt=""
                     fill
-                    sizes="50vw"
-                    // スマホで最初に見える枚数。列の数を変えたら見直す
+                    sizes="(min-width: 1152px) 347px, (min-width: 1024px) 33vw, 50vw"
+                    // スマホの先頭2行はすぐに読み込む
                     loading={index < 4 ? "eager" : "lazy"}
                     className="object-cover"
                   />
                 )}
               </div>
-              <div className="space-y-1 p-2">
-                <p className="text-sm font-medium">{recipe.title}</p>
+              <div className="space-y-2 px-2 py-3 lg:p-4">
+                <p className="text-center text-sm font-semibold wrap-anywhere lg:text-lg">
+                  {recipe.title}
+                </p>
                 {isTagsVisible && (
                   <div className="flex flex-wrap items-center gap-1">
                     <Tag className="size-3 shrink-0 text-muted-foreground" />
@@ -157,7 +187,7 @@ async function RecipeList({
                       recipe.categories.map((category) => (
                         <span
                           key={category.id}
-                          className="rounded-md border px-1.5 py-0.5 text-xs"
+                          className="rounded-full bg-orange-100 px-2 py-0.5 text-xs wrap-anywhere text-orange-900"
                         >
                           {category.name}
                         </span>

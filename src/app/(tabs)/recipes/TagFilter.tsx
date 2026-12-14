@@ -66,7 +66,7 @@ export function TagFilter({ categories }: TagFilterProps) {
         aria-label="タグで絞り込む"
         aria-expanded={isOpen}
         className={cn(
-          "shrink-0",
+          "size-11 shrink-0 rounded-full shadow-sm",
           selectedIds.length > 0 &&
             "border-orange-600 bg-orange-100 text-orange-700",
         )}
@@ -74,7 +74,7 @@ export function TagFilter({ categories }: TagFilterProps) {
         <Tag />
       </Button>
       {isOpen && (
-        <div className="flex basis-full items-center gap-2 overflow-x-auto">
+        <div className="order-last flex min-w-0 basis-full items-center gap-2 overflow-x-auto">
           <TagSelectSheet
             categories={categories}
             selectedIds={selectedIds}
@@ -86,7 +86,7 @@ export function TagFilter({ categories }: TagFilterProps) {
             aria-label={showTags ? "カードのタグを隠す" : "カードのタグを表示"}
             aria-pressed={showTags}
             className={cn(
-              "shrink-0 rounded-full border p-1.5",
+              "shrink-0 rounded-full border bg-background p-2.5",
               showTags && "border-orange-600 bg-orange-100 text-orange-700",
             )}
           >
@@ -110,7 +110,7 @@ export function TagFilter({ categories }: TagFilterProps) {
                   onClick={() => toggleTag(category.id)}
                   aria-pressed={isSelected}
                   className={cn(
-                    "flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-sm",
+                    "flex shrink-0 items-center gap-1 rounded-full border bg-background px-3 py-2 text-sm",
                     isSelected &&
                       "border-orange-600 bg-orange-100 text-orange-700",
                   )}
@@ -163,7 +163,7 @@ function TagSelectSheet({
     <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger
         aria-label="タグを選択"
-        className="shrink-0 rounded-full border p-1.5"
+        className="shrink-0 rounded-full border bg-background p-2.5"
       >
         <ListFilter className="size-4" />
       </SheetTrigger>
@@ -201,11 +201,20 @@ function TagSelectSheet({
             </li>
           ))}
         </ul>
-        <SheetFooter className="flex-row justify-end">
-          <Button variant="ghost" onClick={() => setOpen(false)}>
+        <SheetFooter className="flex-row gap-3 border-t">
+          <Button
+            variant="outline"
+            onClick={() => setOpen(false)}
+            className="h-12 flex-1 rounded-full text-base"
+          >
             キャンセル
           </Button>
-          <Button onClick={handleApply}>適用</Button>
+          <Button
+            onClick={handleApply}
+            className="h-12 flex-1 rounded-full bg-orange-700 text-base text-white hover:bg-orange-800"
+          >
+            適用
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

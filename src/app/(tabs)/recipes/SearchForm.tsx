@@ -31,7 +31,7 @@ export function SearchForm() {
   }
 
   return (
-    <div className="flex flex-1 items-center gap-2">
+    <div className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4">
       <KeywordInput
         initialKeyword={q}
         onSearch={(value) => updateParams("q", value)}
@@ -40,7 +40,7 @@ export function SearchForm() {
         type="button"
         variant="outline"
         onClick={handleSort}
-        className="shrink-0"
+        className="h-11 shrink-0 rounded-xl px-2 shadow-sm lg:px-4"
       >
         <ArrowUpDown />
         {isOld ? "古い順" : "新しい順"}
@@ -82,7 +82,11 @@ function KeywordInput({ initialKeyword, onSearch }: KeywordInputProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} role="search" className="relative flex-1">
+    <form
+      onSubmit={handleSubmit}
+      role="search"
+      className="relative min-w-0 flex-1"
+    >
       <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={keyword}
@@ -90,7 +94,10 @@ function KeywordInput({ initialKeyword, onSearch }: KeywordInputProps) {
         placeholder="名前や材料で検索"
         enterKeyHint="search"
         aria-label="レシピを検索"
-        className={cn("px-8", keyword && "border-orange-600 bg-orange-100")}
+        className={cn(
+          "h-11 rounded-full bg-background px-8 shadow-sm placeholder:text-sm focus-visible:ring-orange-200",
+          keyword && "border-orange-600",
+        )}
       />
       {keyword && (
         <button
