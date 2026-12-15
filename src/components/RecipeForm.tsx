@@ -47,8 +47,26 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
     })) ?? [{ text: "", startTime: "" }],
   );
 
+  function updateStartTime(index: number, startTime: string) {
+    setSteps((current) =>
+      current.map((row, i) => (i === index ? { ...row, startTime } : row)),
+    );
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const invalidIndex = steps.findIndex(
+      ({ startTime }) =>
+        startTime.trim() !== "" && parseTime(startTime) === null,
+    );
+    if (invalidIndex !== -1) {
+      alert(
+        `手順${invalidIndex + 1}の動画の時間が読み取れませんでした。1:23 または 123 のように入力してください（秒は59まで）。`,
+      );
+      document.getElementById(`step-time-${invalidIndex}`)?.focus();
+      return;
+    }
+
     const endpoint = recipe ? `/api/recipes/${recipe.id}` : "/api/recipes";
     const method = recipe ? "PUT" : "POST";
     try {
@@ -290,6 +308,9 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
             <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
               手順
             </h2>
+            <p className="text-sm text-muted-foreground">
+              動画の時間は数字だけでも入力できます（例：123 → 1:23）。
+            </p>
             {steps.map((item, index) => (
               <div key={index} className="flex items-start gap-2">
                 <span className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
@@ -313,16 +334,18 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                     <Clock aria-hidden className="size-4" />
                     動画の時間
                     <Input
+                      id={`step-time-${index}`}
+                      inputMode="numeric"
                       value={item.startTime}
                       onChange={(e) =>
-                        setSteps(
-                          steps.map((row, i) =>
-                            i === index
-                              ? { ...row, startTime: e.target.value }
-                              : row,
-                          ),
-                        )
+                        updateStartTime(index, e.currentTarget.value)
                       }
+                      onBlur={(e) => {
+                        const seconds = parseTime(e.currentTarget.value);
+                        if (seconds !== null) {
+                          updateStartTime(index, formatTime(seconds));
+                        }
+                      }}
                       placeholder="00:00"
                       aria-label={`手順${index + 1}の動画の時間`}
                       className="h-11 w-24"

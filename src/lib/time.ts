@@ -1,13 +1,16 @@
-const TIME_PATTERN = /^(\d+):([0-5]\d)$/;
-
 export function parseTime(input: string): number | null {
-  const match = input.normalize("NFKC").trim().match(TIME_PATTERN);
-  if (!match) {
-    return null;
-  }
-  const minutes = Number(match[1]);
-  const seconds = Number(match[2]);
-  return minutes * 60 + seconds;
+  const value = input.normalize("NFKC").trim();
+  const clock = /^([0-9]+):([0-5][0-9])$/.exec(value);
+  if (!clock && !/^[0-9]+$/.test(value)) return null;
+
+  // 数字だけなら末尾2桁を秒、残りを分として扱う。
+  const minutes = Number(clock ? clock[1] : value.slice(0, -2));
+  const seconds = Number(clock ? clock[2] : value.slice(-2));
+  if (seconds >= 60) return null;
+
+  const total = minutes * 60 + seconds;
+  // startSeconds は MySQL の符号付き INT。
+  return total <= 2_147_483_647 ? total : null;
 }
 
 export function formatTime(totalSeconds: number): string {
