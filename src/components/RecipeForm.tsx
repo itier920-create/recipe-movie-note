@@ -1,7 +1,14 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { formatTime, parseTime } from "@/lib/time";
-import { ArrowLeft, LoaderCircle, Plus, Sparkles, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  Clock,
+  LoaderCircle,
+  Plus,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
@@ -105,183 +112,236 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
     }
   }
 
+  const ingredientGrid =
+    "grid grid-cols-[minmax(0,1fr)_34%_2.75rem] items-center gap-1 sm:gap-2";
+  const addButton =
+    "h-12 w-full rounded-xl border-dashed border-orange-500 bg-transparent text-orange-700 hover:bg-orange-50 hover:text-orange-800 dark:border-orange-400 dark:text-orange-300 dark:hover:bg-orange-950";
+
   return (
-    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-2">
-        <Link
-          href={recipe ? `/recipes/${recipe.id}` : "/recipes"}
-          aria-label={recipe ? "レシピに戻る" : "一覧に戻る"}
+    <form
+      onSubmit={handleSubmit}
+      className="min-h-[calc(100dvh-7rem)] bg-[var(--form-bg)] [--form-bg:#faf1e6] dark:[--form-bg:var(--background)] [&_input]:scroll-my-28 [&_textarea]:scroll-my-28"
+    >
+      <div className="sticky top-0 z-10 bg-[radial-gradient(ellipse_at_10%_0%,#e77929,transparent_65%),linear-gradient(145deg,#d35014,#a63609)] text-white">
+        <div className="mx-auto flex max-w-6xl items-center gap-6 lg:gap-8 px-3 pt-3 pb-7 sm:px-4 lg:px-8">
+          <Link
+            href={recipe ? `/recipes/${recipe.id}` : "/recipes"}
+            className="flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold"
+          >
+            <ChevronLeft className="size-4" aria-hidden />
+            {recipe ? "詳細に戻る" : "一覧に戻る"}
+          </Link>
+          <h1 className="flex-1 text-center text-lg font-bold sm:text-xl lg:text-2xl">
+            {recipe ? "レシピを編集" : "レシピを登録"}
+          </h1>
+          <Button
+            type="submit"
+            className="h-11 rounded-full bg-white px-5 text-base font-bold text-orange-700 hover:bg-orange-50"
+          >
+            保存
+          </Button>
+        </div>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-5 w-full fill-[var(--form-bg)]"
+          viewBox="0 0 430 40"
+          preserveAspectRatio="none"
         >
-          <ArrowLeft className="size-6" />
-        </Link>
-        <Button
-          type="submit"
-          className="bg-orange-600 text-white hover:bg-orange-700"
-        >
-          保存
-        </Button>
+          <path d="M0 24C75 12 110 53 210 33S349-8 430 10V40H0Z" />
+        </svg>
       </div>
-      {!recipe && (
-        <div className="space-y-2 bg-orange-50 px-4 py-4">
-          <p aria-live="polite" className="text-sm text-orange-700">
-            {isExtracting
-              ? "取り出し中...（少し時間がかかります）"
-              : "YouTube の URL から AI で取り出す"}
-          </p>
-          <div className="flex gap-2">
-            <Input
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://youtu.be/..."
-              className="bg-white"
-            />
-            <Button
-              type="button"
-              size="icon"
-              onClick={handleExtract}
-              disabled={isExtracting}
-              aria-label="AIで取り出す"
-              className="bg-orange-600 text-white hover:bg-orange-700"
+
+      <div className="mx-auto max-w-6xl space-y-4 px-3 pt-3 pb-6 sm:px-4 lg:space-y-5 lg:px-8">
+        {!recipe && (
+          <div className="space-y-2 rounded-2xl bg-card p-4 shadow-sm lg:p-6">
+            <Label
+              htmlFor="video-url"
+              className="text-orange-700 dark:text-orange-300"
             >
-              {isExtracting ? (
-                <LoaderCircle className="animate-spin" />
-              ) : (
-                <Sparkles />
-              )}
-            </Button>
-          </div>
-        </div>
-      )}
-      <div className="space-y-4 px-4 py-4">
-        <div className="space-y-2">
-          <Label htmlFor="title">レシピ名</Label>
-          <Input
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="servings">何人分</Label>
-          <div className="flex items-center gap-2">
-            <Input
-              id="servings"
-              type="number"
-              step={0.5}
-              min={0.5}
-              value={servings}
-              onChange={(e) => setServings(e.target.value)}
-              className="w-20"
-            />
-            <span>人分</span>
-          </div>
-        </div>
-      </div>
-      <div className="space-y-2 px-4 py-4">
-        <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
-          材料
-        </h2>
-        {ingredients.map((item, index) => (
-          <div key={index} className="flex gap-2">
-            <Input
-              value={item.name}
-              onChange={(e) =>
-                setIngredients(
-                  ingredients.map((row, i) =>
-                    i === index ? { ...row, name: e.target.value } : row,
-                  ),
-                )
-              }
-              placeholder="パスタ"
-              aria-label="材料名"
-              className="flex-1"
-            />
-            <Input
-              value={item.amountText}
-              onChange={(e) =>
-                setIngredients(
-                  ingredients.map((row, i) =>
-                    i === index ? { ...row, amountText: e.target.value } : row,
-                  ),
-                )
-              }
-              placeholder="200g"
-              aria-label="分量"
-              className="w-28"
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              onClick={() =>
-                setIngredients(ingredients.filter((_, i) => i !== index))
-              }
-              disabled={ingredients.length === 1}
-              aria-label="この材料を消す"
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            setIngredients([...ingredients, { name: "", amountText: "" }])
-          }
-          className="w-full border-dashed text-muted-foreground"
-        >
-          <Plus data-icon="inline-start" />
-          材料を追加
-        </Button>
-      </div>
-      <div className="space-y-2 px-4 py-4">
-        <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
-          手順
-        </h2>
-        {steps.map((item, index) => (
-          <div key={index} className="flex items-start gap-2">
-            <span className="mt-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
-              {index + 1}
-            </span>
-            <div className="flex-1 space-y-2">
-              <Textarea
-                value={item.text}
-                onChange={(e) =>
-                  setSteps(
-                    steps.map((row, i) =>
-                      i === index ? { ...row, text: e.target.value } : row,
-                    ),
-                  )
-                }
-                placeholder="ベーコンを弱火で焼く"
-                aria-label={`手順${index + 1}`}
-              />
+              YouTubeのURL
+            </Label>
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Input
-                value={item.startTime}
-                onChange={(e) =>
-                  setSteps(
-                    steps.map((row, i) =>
-                      i === index ? { ...row, startTime: e.target.value } : row,
-                    ),
-                  )
-                }
-                placeholder="1:23"
-                aria-label={`手順${index + 1}の動画の時間`}
-                className="w-24"
+                id="video-url"
+                inputMode="url"
+                value={url}
+                onChange={(e) => setUrl(e.target.value)}
+                placeholder="https://youtu.be/..."
+                className="h-12 sm:flex-1"
               />
+              <Button
+                type="button"
+                onClick={handleExtract}
+                disabled={isExtracting}
+                className="h-12 rounded-full bg-orange-600 px-6 text-base font-bold text-white hover:bg-orange-700"
+              >
+                {isExtracting ? (
+                  <LoaderCircle className="animate-spin" />
+                ) : (
+                  <Sparkles />
+                )}
+                {isExtracting ? "取り出し中..." : "AIで取り出す"}
+              </Button>
+            </div>
+            <div role="status" className="empty:hidden">
+              {isExtracting && "取り出しに少し時間がかかります。"}
             </div>
           </div>
-        ))}
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => setSteps([...steps, { text: "", startTime: "" }])}
-          className="w-full border-dashed text-muted-foreground"
-        >
-          <Plus data-icon="inline-start" />
-          手順を追加
-        </Button>
+        )}
+
+        <div className="grid gap-4 rounded-2xl bg-card p-4 shadow-sm sm:grid-cols-[1fr_auto] lg:gap-8 lg:p-6">
+          <div className="space-y-2">
+            <Label htmlFor="title">レシピ名</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="レシピ名を入力してください"
+              className="h-11"
+            />
+          </div>
+          <div className="space-y-2 sm:border-l sm:pl-6">
+            <Label htmlFor="servings">人数</Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id="servings"
+                type="number"
+                step={0.5}
+                min={0.5}
+                value={servings}
+                onChange={(e) => setServings(e.target.value)}
+                className="h-11 w-24"
+              />
+              <span>人分</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+          <section className="space-y-3 rounded-2xl bg-card p-4 shadow-sm lg:p-6">
+            <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
+              材料
+            </h2>
+            <div className="space-y-2">
+              <div className={ingredientGrid} aria-hidden="true">
+                <span className="text-sm font-medium">材料名</span>
+                <span className="text-sm font-medium">分量</span>
+              </div>
+              {ingredients.map((item, index) => (
+                <div key={index} className={ingredientGrid}>
+                  <Input
+                    value={item.name}
+                    onChange={(e) =>
+                      setIngredients(
+                        ingredients.map((row, i) =>
+                          i === index ? { ...row, name: e.target.value } : row,
+                        ),
+                      )
+                    }
+                    placeholder="例:パスタ"
+                    aria-label={`材料${index + 1}の名前`}
+                    className="h-11"
+                  />
+                  <Input
+                    value={item.amountText}
+                    onChange={(e) =>
+                      setIngredients(
+                        ingredients.map((row, i) =>
+                          i === index
+                            ? { ...row, amountText: e.target.value }
+                            : row,
+                        ),
+                      )
+                    }
+                    placeholder="例:200g"
+                    aria-label={`材料${index + 1}の分量`}
+                    className="h-11"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="size-11"
+                    onClick={() =>
+                      setIngredients(ingredients.filter((_, i) => i !== index))
+                    }
+                    disabled={ingredients.length === 1}
+                    aria-label={`材料${index + 1}を消す`}
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                setIngredients([...ingredients, { name: "", amountText: "" }])
+              }
+              className={addButton}
+            >
+              <Plus data-icon="inline-start" />
+              材料を追加
+            </Button>
+          </section>
+
+          <section className="space-y-4 rounded-2xl bg-card p-4 shadow-sm lg:p-6">
+            <h2 className="border-l-4 border-orange-600 pl-2 text-lg font-bold">
+              手順
+            </h2>
+            {steps.map((item, index) => (
+              <div key={index} className="flex items-start gap-2">
+                <span className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Textarea
+                    className="min-h-20"
+                    value={item.text}
+                    onChange={(e) =>
+                      setSteps(
+                        steps.map((row, i) =>
+                          i === index ? { ...row, text: e.target.value } : row,
+                        ),
+                      )
+                    }
+                    placeholder="調理手順を入力してください"
+                    aria-label={`手順${index + 1}`}
+                  />
+                  <label className="flex flex-wrap items-center gap-2 text-sm">
+                    <Clock aria-hidden className="size-4" />
+                    動画の時間
+                    <Input
+                      value={item.startTime}
+                      onChange={(e) =>
+                        setSteps(
+                          steps.map((row, i) =>
+                            i === index
+                              ? { ...row, startTime: e.target.value }
+                              : row,
+                          ),
+                        )
+                      }
+                      placeholder="00:00"
+                      aria-label={`手順${index + 1}の動画の時間`}
+                      className="h-11 w-24"
+                    />
+                  </label>
+                </div>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSteps([...steps, { text: "", startTime: "" }])}
+              className={addButton}
+            >
+              <Plus data-icon="inline-start" />
+              手順を追加
+            </Button>
+          </section>
+        </div>
       </div>
     </form>
   );
