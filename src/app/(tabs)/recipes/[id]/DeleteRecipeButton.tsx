@@ -36,8 +36,11 @@ export function DeleteRecipeButton({ id, title }: Props) {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger aria-label="レシピを削除">
-        <Trash2 className="size-5 text-destructive" />
+      <AlertDialogTrigger
+        aria-label="レシピを削除"
+        className="grid size-11 place-items-center rounded-full hover:bg-white/15"
+      >
+        <Trash2 className="size-5" />
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
