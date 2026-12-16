@@ -30,7 +30,7 @@ export function CheckItem({ ids, isChecked }: Props) {
       type="checkbox"
       checked={isChecked}
       onChange={handleChange}
-      className="size-5 accent-orange-600"
+      className="size-6 shrink-0 cursor-pointer scroll-my-24 accent-orange-600"
     />
   );
 }

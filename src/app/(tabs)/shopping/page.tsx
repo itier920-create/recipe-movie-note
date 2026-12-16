@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { ShoppingCart } from "lucide-react";
 
 import { auth } from "@/auth";
-import { EmptyState } from "@/components/EmptyState";
+import Link from "next/link";
 import { prisma } from "@/server/db";
 import type { ShoppingItem } from "@/generated/prisma/client";
 import { formatQuantityWithUnit } from "@/lib/amount";
@@ -11,7 +11,21 @@ import { DeleteCheckedButton } from "./DeleteCheckedButton";
 
 export default function Page() {
   return (
-    <main>
+    <main className="min-h-[calc(100dvh-7rem)] bg-[var(--list-bg)] [--list-bg:#faf1e6] dark:[--list-bg:var(--background)]">
+      <div className="relative bg-[radial-gradient(ellipse_at_10%_0%,#e77929,transparent_65%),linear-gradient(145deg,#d35014,#a63609)] text-white">
+        <h1 className="flex items-center justify-center gap-3 px-4 pt-4 pb-8 text-xl font-bold lg:text-2xl">
+          <ShoppingCart aria-hidden className="size-6 lg:size-8" />
+          買い物リスト
+        </h1>
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 -bottom-px h-5 w-full fill-[var(--list-bg)]"
+          viewBox="0 0 430 40"
+          preserveAspectRatio="none"
+        >
+          <path d="M0 24C75 12 110 53 210 33S349-8 430 10V40H0Z" />
+        </svg>
+      </div>
       <Suspense>
         <ShoppingList />
       </Suspense>
@@ -35,30 +49,45 @@ async function ShoppingList() {
   const remainingCount = groups.filter((group) => !group.isChecked).length;
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-2">
-        <h1 className="text-lg font-bold">買い物リスト</h1>
-        <DeleteCheckedButton hasChecked={hasChecked} />
-      </div>
-
+    <div className="mx-auto max-w-3xl px-3 pt-3 pb-6 sm:px-6 lg:pt-6">
       {groups.length === 0 ? (
-        <EmptyState icon={ShoppingCart} title="買い物リストは空です" />
+        <div className="flex flex-col items-center rounded-2xl bg-card px-4 py-12 text-center shadow-sm">
+          <div className="flex size-20 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950">
+            <ShoppingCart
+              aria-hidden
+              className="size-10 text-orange-700 dark:text-orange-300"
+            />
+          </div>
+          <p className="mt-5 text-lg font-bold">買い物リストは空です</p>
+          <Link
+            href="/recipes"
+            className="mt-6 inline-flex min-h-12 items-center rounded-full bg-orange-600 px-10 font-bold text-white hover:bg-orange-700"
+          >
+            レシピ一覧へ
+          </Link>
+        </div>
       ) : (
-        <>
-          <div className="px-4 pt-4">
-            <p className="w-fit rounded-full bg-orange-100 px-3 py-1 text-sm text-orange-700">
+        <div className="rounded-2xl bg-card px-4 pb-3 shadow-sm sm:px-6 sm:pb-5">
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-t-2xl bg-card py-3 sm:py-4">
+            <p
+              role="status"
+              className="border-l-4 border-orange-600 pl-2 text-lg font-bold sm:text-xl"
+            >
               残り {remainingCount}品
             </p>
+            <DeleteCheckedButton hasChecked={hasChecked} />
           </div>
-          <ul className="px-4 pb-4">
+          <ul className="divide-y">
             {groups.map((group) => (
-              <li key={group.key} className="border-b border-dotted">
+              <li key={group.key}>
                 <label
-                  className={`flex items-center gap-3 py-2 ${group.isChecked ? "text-gray-400 line-through" : ""}`}
+                  className={`flex min-h-12 cursor-pointer items-center gap-3 py-2 sm:min-h-14 ${group.isChecked ? "text-muted-foreground line-through" : ""}`}
                 >
                   <CheckItem ids={group.ids} isChecked={group.isChecked} />
-                  <span className="flex-1">{group.name}</span>
-                  <span>
+                  <span className="min-w-0 flex-1 wrap-anywhere">
+                    {group.name}
+                  </span>
+                  <span className="max-w-[42%] text-right tabular-nums wrap-anywhere">
                     {group.quantity === null
                       ? group.amountText
                       : formatQuantityWithUnit(group.quantity, group.unit)}
@@ -67,7 +96,7 @@ async function ShoppingList() {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </div>
   );

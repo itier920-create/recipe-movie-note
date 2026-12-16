@@ -20,14 +20,20 @@ export function DeleteCheckedButton({ hasChecked }: Props) {
       toast.error("削除できませんでした");
       return;
     }
-    toast("チェックした物を削除しました");
+    toast("チェック済みの材料を削除しました");
     router.refresh();
   }
 
   return (
-    <Button variant="destructive" disabled={!hasChecked} onClick={handleClick}>
+    <Button
+      type="button"
+      variant="destructive"
+      disabled={!hasChecked}
+      onClick={handleClick}
+      className="min-h-11 rounded-full bg-red-50 px-3 text-sm font-semibold text-red-700 hover:bg-red-100 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900"
+    >
       <Trash2 />
-      チェックした物を削除
+      チェック済みを削除
     </Button>
   );
 }
