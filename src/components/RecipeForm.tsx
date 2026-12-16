@@ -330,27 +330,42 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
                     placeholder="調理手順を入力してください"
                     aria-label={`手順${index + 1}`}
                   />
-                  <label className="flex flex-wrap items-center gap-2 text-sm">
-                    <Clock aria-hidden className="size-4" />
-                    動画の時間
-                    <Input
-                      id={`step-time-${index}`}
-                      inputMode="numeric"
-                      value={item.startTime}
-                      onChange={(e) =>
-                        updateStartTime(index, e.currentTarget.value)
-                      }
-                      onBlur={(e) => {
-                        const seconds = parseTime(e.currentTarget.value);
-                        if (seconds !== null) {
-                          updateStartTime(index, formatTime(seconds));
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex flex-wrap items-center gap-2 text-sm">
+                      <Clock aria-hidden className="size-4" />
+                      動画の時間
+                      <Input
+                        id={`step-time-${index}`}
+                        inputMode="numeric"
+                        value={item.startTime}
+                        onChange={(e) =>
+                          updateStartTime(index, e.currentTarget.value)
                         }
-                      }}
-                      placeholder="00:00"
-                      aria-label={`手順${index + 1}の動画の時間`}
-                      className="h-11 w-24"
-                    />
-                  </label>
+                        onBlur={(e) => {
+                          const seconds = parseTime(e.currentTarget.value);
+                          if (seconds !== null) {
+                            updateStartTime(index, formatTime(seconds));
+                          }
+                        }}
+                        placeholder="00:00"
+                        aria-label={`手順${index + 1}の動画の時間`}
+                        className="h-11 w-24"
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-11 shrink-0"
+                      onClick={() =>
+                        setSteps(steps.filter((_, i) => i !== index))
+                      }
+                      disabled={steps.length === 1}
+                      aria-label={`手順${index + 1}を消す`}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))}
