@@ -28,6 +28,12 @@ type RecipeFormProps = {
 };
 
 export function RecipeForm({ recipe }: RecipeFormProps) {
+  const { bfcacheId } = useRouter();
+
+  return <RecipeFormContent key={bfcacheId} recipe={recipe} />;
+}
+
+function RecipeFormContent({ recipe }: RecipeFormProps) {
   const router = useRouter();
   const [title, setTitle] = useState(recipe?.title ?? "");
   const [videoId, setVideoId] = useState("");
