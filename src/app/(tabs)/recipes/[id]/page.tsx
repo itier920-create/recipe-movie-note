@@ -70,7 +70,9 @@ async function RecipeDetail({
             >
               <Pencil className="size-5" aria-hidden />
             </Link>
-            <DeleteRecipeButton id={recipe.id} title={recipe.title} />
+            {!session.user.isGuest && (
+              <DeleteRecipeButton id={recipe.id} title={recipe.title} />
+            )}
           </div>
         </div>
         <svg
