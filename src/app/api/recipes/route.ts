@@ -23,6 +23,12 @@ export async function POST(request: Request) {
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json(
+      { error: "デモでは登録・編集はできません" },
+      { status: 403 },
+    );
+  }
 
   const body: CreateRecipeBody = await request.json();
   if (!body.title) {

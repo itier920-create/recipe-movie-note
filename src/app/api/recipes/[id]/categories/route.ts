@@ -15,6 +15,9 @@ export async function PUT(
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
   const userId = session.user.id;
 
   const recipe = await prisma.recipe.findUnique({ where: { id } });

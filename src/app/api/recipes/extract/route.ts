@@ -25,6 +25,9 @@ export async function POST(request: Request) {
       },
     );
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは AI 抽出は使えません" }, { status: 403 });
+  }
 
   const userId = session.user.id;
 

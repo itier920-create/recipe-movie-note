@@ -19,6 +19,9 @@ export async function PUT(
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
 
   const recipe = await prisma.recipe.findUnique({ where: { id } });
   if (!recipe || recipe.userId !== session.user.id) {
@@ -86,6 +89,9 @@ export async function DELETE(
   const session = await auth();
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
+  }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
   }
 
   const recipe = await prisma.recipe.findUnique({ where: { id } });

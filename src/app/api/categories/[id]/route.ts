@@ -11,6 +11,9 @@ export async function DELETE(
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
 
   const result = await prisma.category.deleteMany({
     where: { id, userId: session.user.id },

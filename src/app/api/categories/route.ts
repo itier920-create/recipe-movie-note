@@ -10,6 +10,9 @@ export async function POST(request: Request) {
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
   const userId = session.user.id;
   const body: CreateCategoryBody = await request.json();
   const name = typeof body.name === "string" ? body.name.trim() : "";

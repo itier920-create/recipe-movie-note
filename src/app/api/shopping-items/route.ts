@@ -21,6 +21,9 @@ export async function POST(request: Request) {
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
   const userId = session.user.id;
   const body: CreateShoppingItemsBody = await request.json();
 
@@ -66,6 +69,9 @@ export async function PATCH(request: Request) {
       },
     );
   }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
+  }
   const userId = session.user.id;
   const body: UpdateShoppingItemsBody = await request.json();
 
@@ -93,6 +99,9 @@ export async function DELETE() {
   const session = await auth();
   if (!session?.user?.id) {
     return Response.json({ error: "ログインしてください" }, { status: 401 });
+  }
+  if (session.user.isGuest) {
+    return Response.json({ error: "デモでは変更できません" }, { status: 403 });
   }
 
   const result = await prisma.shoppingItem.deleteMany({
