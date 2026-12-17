@@ -11,7 +11,6 @@ type ExtractRecipeBody = {
 type SavedResult = RecipeExtraction & { title: string };
 
 const DAILY_LIMIT = 10;
-const GUEST_DAILY_LIMIT = 3;
 // AI 取り出しの結果を取っておく日数。回数制限で直近24時間の件数を数えるので、1日より短くしない
 const KEEP_DAYS = 7;
 
@@ -26,7 +25,10 @@ export async function POST(request: Request) {
     );
   }
   if (session.user.isGuest) {
-    return Response.json({ error: "デモでは AI 抽出は使えません" }, { status: 403 });
+    return Response.json(
+      { error: "デモでは AI 抽出は使えません" },
+      { status: 403 },
+    );
   }
 
   const userId = session.user.id;
@@ -60,8 +62,7 @@ export async function POST(request: Request) {
       createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
     },
   });
-  const limit = session.user.isGuest ? GUEST_DAILY_LIMIT : DAILY_LIMIT;
-  if (usedCount >= limit) {
+  if (usedCount >= DAILY_LIMIT) {
     return Response.json(
       { error: "今日の AI 取り出しの回数を使い切りました" },
       { status: 429 },

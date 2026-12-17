@@ -15,15 +15,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       name: "ゲスト",
       credentials: {},
       authorize: async () => {
-        // 0.期限が過ぎたお試しユーザーを消す（前の仕組みで作ったゲストが残っているため）
-        await prisma.user.deleteMany({
-          where: {
-            isGuest: true,
-            guestExpiresAt: { lt: new Date() },
-          },
-        });
-
-        // 1.seed で作ったデモユーザーを探して返す（見つからなければ null でログイン失敗）
+        // seed で作ったデモユーザーを探して返す（見つからなければ null でログイン失敗）
         return prisma.user.findUnique({ where: { id: DEMO_USER_ID } });
       },
     }),
