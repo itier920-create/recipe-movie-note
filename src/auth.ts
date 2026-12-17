@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { prisma } from "@/server/db";
 import Credentials from "next-auth/providers/credentials";
+import { DEMO_USER_ID } from "@/lib/demo";
 
 // Auth.js の設定。ここで作った auth・signIn などをアプリ全体で使う
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -14,7 +15,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       name: "ゲスト",
       credentials: {},
       authorize: async () => {
-        // 0.期限が過ぎたお試しユーザーを消す（レシピなどのデータも Cascade で一緒に消える）
+        // 0.期限が過ぎたお試しユーザーを消す（前の仕組みで作ったゲストが残っているため）
         await prisma.user.deleteMany({
           where: {
             isGuest: true,
@@ -22,17 +23,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         });
 
-        // 1.期限の日時を作る（今から7日後。アプリを一通り試すには十分で、使われないデータを長く残さない日数）
-        const expiresAt = new Date();
-        expiresAt.setDate(expiresAt.getDate() + 7);
-
-        // 2.ゲスト用のUserをDBに作る
-        const user = await prisma.user.create({
-          data: { name: "ゲスト", isGuest: true, guestExpiresAt: expiresAt },
-        });
-
-        // 3.作ったUserを返す(ログイン成功)
-        return user;
+        // 1.seed で作ったデモユーザーを探して返す（見つからなければ null でログイン失敗）
+        return prisma.user.findUnique({ where: { id: DEMO_USER_ID } });
       },
     }),
   ],
