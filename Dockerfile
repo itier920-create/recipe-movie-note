@@ -26,12 +26,16 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # そのため、ビルドのときだけ仮の値を渡す（本番で動くときは compose.prod.yml の本物の値が使われる）
 RUN DATABASE_URL="mysql://build:build@localhost:3306/build" npm run build
 
-# ===== 4. マイグレーション用（DB のテーブルを最新にして終了する）=====
+# ===== 4. マイグレーション用（DB のテーブルを最新にし、デモ用のデータを入れて終了する）=====
 FROM base AS migrator
 COPY --from=deps /app/node_modules ./node_modules
+# seed.ts が使う Prisma Client と、デモユーザーの id
+COPY --from=deps /app/src/generated ./src/generated
+COPY src/lib/demo.ts ./src/lib/demo.ts
 COPY prisma ./prisma
 COPY prisma.config.ts package.json ./
-CMD ["npx", "prisma", "migrate", "deploy"]
+# テーブルを最新にできたときだけ、seed を動かす
+CMD ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
 
 # ===== 5. 本番で動かす箱 =====
 FROM node:24-slim AS runner
