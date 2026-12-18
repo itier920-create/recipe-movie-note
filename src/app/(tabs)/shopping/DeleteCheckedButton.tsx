@@ -17,7 +17,8 @@ export function DeleteCheckedButton({ hasChecked }: Props) {
   async function handleClick() {
     const res = await fetch("/api/shopping-items", { method: "DELETE" });
     if (!res.ok) {
-      toast.error("削除できませんでした");
+      const data = await res.json().catch(() => null);
+      toast.error(data?.error ?? "削除できませんでした");
       return;
     }
     toast("チェック済みの材料を削除しました");

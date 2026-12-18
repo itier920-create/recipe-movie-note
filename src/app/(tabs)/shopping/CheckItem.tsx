@@ -19,7 +19,8 @@ export function CheckItem({ ids, isChecked }: Props) {
       body: JSON.stringify({ ids, isChecked: !isChecked }),
     });
     if (!res.ok) {
-      toast.error("保存できませんでした");
+      const data = await res.json().catch(() => null);
+      toast.error(data?.error ?? "保存できませんでした");
       return;
     }
     router.refresh();

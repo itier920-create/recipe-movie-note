@@ -72,7 +72,8 @@ function ShoppingFormContent({
         body: JSON.stringify({ recipeId, items }),
       });
       if (!res.ok) {
-        alert("保存できませんでした");
+        const data = await res.json().catch(() => null);
+        alert(data?.error ?? "保存できませんでした");
         return;
       }
       toast("買い物リストに追加しました", {

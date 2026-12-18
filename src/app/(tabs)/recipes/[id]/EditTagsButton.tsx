@@ -94,7 +94,8 @@ export function EditTagsButton({
   async function handleDelete(id: string) {
     const res = await fetch(`/api/categories/${id}`, { method: "DELETE" });
     if (!res.ok) {
-      toast.error("タグを削除できませんでした");
+      const data = await res.json().catch(() => null);
+      toast.error(data?.error ?? "タグを削除できませんでした");
       return;
     }
     setCategories((prev) => prev.filter((c) => c.id !== id));
@@ -111,7 +112,8 @@ export function EditTagsButton({
     });
     setIsSaving(false);
     if (!res.ok) {
-      toast.error("タグを保存できませんでした");
+      const data = await res.json().catch(() => null);
+      toast.error(data?.error ?? "タグを保存できませんでした");
       return;
     }
     setOpen(false);
