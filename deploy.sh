@@ -8,5 +8,8 @@ cd "$(dirname "$0")"
 COMPOSE="docker compose -f compose.prod.yml --env-file .env.production"
 
 git pull
-$COMPOSE up -d --build
+# メモリ1GBのサーバーなので、箱は同時に作らず1つずつ作る（同時だとメモリ不足で DB が止まったため）
+$COMPOSE build migrate
+$COMPOSE build app
+$COMPOSE up -d
 $COMPOSE ps
