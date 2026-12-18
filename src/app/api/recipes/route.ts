@@ -1,22 +1,8 @@
 import { auth } from "@/auth";
 import { Prisma } from "@/generated/prisma/client";
 import { parseAmountText } from "@/lib/amount";
+import { recipeSchema } from "@/lib/recipeSchema";
 import { prisma } from "@/server/db";
-
-type CreateRecipeBody = {
-  title: string;
-  videoId?: string;
-  servings?: number;
-  ingredients: {
-    name: string;
-    amountText: string;
-    isSeasoning: boolean;
-  }[];
-  steps: {
-    text: string;
-    startSeconds?: number;
-  }[];
-};
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -30,31 +16,14 @@ export async function POST(request: Request) {
     );
   }
 
-  const body: CreateRecipeBody = await request.json();
-  if (!body.title) {
+  const result = recipeSchema.safeParse(await request.json());
+  if (!result.success) {
     return Response.json(
-      { error: "タイトルを入力してください" },
+      { error: result.error.issues[0].message },
       { status: 400 },
     );
   }
-
-  if (!Array.isArray(body.ingredients) || !Array.isArray(body.steps)) {
-    return Response.json(
-      { error: "材料と手順を正しく送ってください" },
-      { status: 400 },
-    );
-  }
-
-  if (body.ingredients.some((item) => item.name === "")) {
-    return Response.json(
-      { error: "材料名を入力してください" },
-      { status: 400 },
-    );
-  }
-
-  if (body.steps.some((item) => item.text === "")) {
-    return Response.json({ error: "手順を入力してください" }, { status: 400 });
-  }
+  const body = result.data;
 
   try {
     const recipe = await prisma.recipe.create({

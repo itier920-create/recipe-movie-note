@@ -1,13 +1,7 @@
 import { auth } from "@/auth";
 import { parseAmountText } from "@/lib/amount";
+import { recipeSchema } from "@/lib/recipeSchema";
 import { prisma } from "@/server/db";
-
-type UpdateRecipeBody = {
-  title: string;
-  servings?: number;
-  ingredients: { name: string; amountText: string }[];
-  steps: { text: string; startSeconds?: number }[];
-};
 
 export async function PUT(
   request: Request,
@@ -27,28 +21,15 @@ export async function PUT(
   if (!recipe || recipe.userId !== session.user.id) {
     return Response.json({ error: "レシピが見つかりません" }, { status: 404 });
   }
-  const body: UpdateRecipeBody = await request.json();
-  if (!body.title) {
+  const result = recipeSchema.safeParse(await request.json());
+  if (!result.success) {
     return Response.json(
-      { error: "タイトルを入力してください" },
+      { error: result.error.issues[0].message },
       { status: 400 },
     );
   }
-  if (!Array.isArray(body.ingredients) || !Array.isArray(body.steps)) {
-    return Response.json(
-      { error: "材料と手順を正しく送ってください" },
-      { status: 400 },
-    );
-  }
-  if (body.ingredients.some((item) => item.name === "")) {
-    return Response.json(
-      { error: "材料名を入力してください" },
-      { status: 400 },
-    );
-  }
-  if (body.steps.some((item) => item.text === "")) {
-    return Response.json({ error: "手順を入力してください" }, { status: 400 });
-  }
+  const body = result.data;
+
   const updated = await prisma.$transaction(async (tx) => {
     await tx.ingredient.deleteMany({ where: { recipeId: id } });
     await tx.recipeStep.deleteMany({ where: { recipeId: id } });
@@ -63,6 +44,7 @@ export async function PUT(
             name: item.name,
             amountText: item.amountText,
             ...parseAmountText(item.amountText),
+            isSeasoning: item.isSeasoning ?? false,
             sortOrder: index,
           })),
         },

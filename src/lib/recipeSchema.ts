@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+// レシピの登録・編集で送られてくるデータの決まり
+
+// 材料1つ分
+export const ingredientSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "材料名を入力してください")
+    .max(50, "材料名は50文字以内にしてください"),
+  amountText: z.string().trim().max(50, "分量は50文字以内にしてください"),
+  isSeasoning: z.boolean().optional(),
+});
+
+// 手順1つ分
+export const stepSchema = z.object({
+  text: z
+    .string()
+    .trim()
+    .min(1, "手順を入力してください")
+    .max(1000, "手順は1000文字以内にしてください"),
+  startSeconds: z.number().int().min(0).max(2_147_483_647).optional(),
+});
+
+// レシピ全体（登録と編集の両方で使う）
+export const recipeSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(1, "タイトルを入力してください")
+    .max(100, "タイトルは100文字以内にしてください"),
+  videoId: z.string().max(20).optional(),
+  servings: z
+    .number()
+    .min(0.5, "人数は0.5以上にしてください")
+    .max(100, "人数は100以下にしてください")
+    .optional(),
+  ingredients: z
+    .array(ingredientSchema)
+    .max(100, "材料は100個以内にしてください"),
+  steps: z.array(stepSchema).max(100, "手順は100個以内にしてください"),
+});
