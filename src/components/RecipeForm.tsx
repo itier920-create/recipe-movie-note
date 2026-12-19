@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
+import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -97,10 +98,10 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
       if (res.ok) {
         router.push(`/recipes/${data.id}`);
       } else {
-        alert(data.error);
+        toast.error(data.error);
       }
     } catch {
-      alert("登録に失敗しました。時間をおいてもう一度試してください");
+      toast.error("登録に失敗しました。時間をおいてもう一度試してください");
     }
   }
 
@@ -125,10 +126,10 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
           })),
         );
       } else {
-        alert(data.error);
+        toast.error(data.error);
       }
     } catch {
-      alert(
+      toast.error(
         "レシピの取り出しに失敗しました。時間をおいてもう一度試してください",
       );
     } finally {

@@ -73,7 +73,7 @@ function ShoppingFormContent({
       });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
-        alert(data?.error ?? "保存できませんでした");
+        toast.error(data?.error ?? "保存できませんでした");
         return;
       }
       toast("買い物リストに追加しました", {
@@ -84,7 +84,7 @@ function ShoppingFormContent({
       });
       router.push(`/recipes/${recipeId}`);
     } catch {
-      alert("通信に失敗しました。買い物リストを確認してください。");
+      toast.error("通信に失敗しました。買い物リストを確認してください。");
     } finally {
       setIsSaving(false);
     }
