@@ -42,10 +42,8 @@ export async function extractRecipe(
   description: string,
 ): Promise<RecipeExtraction> {
   const response = await client.beta.messages.parse({
-    model: "claude-opus-5-5",
+    model: "claude-haiku-5-5",
     max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: description }],
     output_config: { format: betaZodOutputFormat(RecipeExtractionSchema) },
