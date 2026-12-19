@@ -76,7 +76,8 @@ PC では、動画と手順を横に並べて表示します。
 # 1. 依存パッケージをインストール（Prisma Client の生成も自動で行われる）
 npm install
 
-# 2. 環境変数ファイルを作成
+# 2. 環境変数ファイルを作成し、中の説明を見て値を入れる
+#    （「お試しで使う」だけなら AUTH_SECRET だけでよい）
 cp .env.example .env
 
 # 3. MySQL を起動
@@ -85,7 +86,10 @@ npm run db:up
 # 4. テーブルを作成
 npm run db:migrate
 
-# 5. 開発サーバーを起動 → http://localhost:3000
+# 5. 「お試しで使う」用の見本データを入れる
+npx prisma db seed
+
+# 6. 開発サーバーを起動 → http://localhost:3000
 npm run dev
 ```
 
