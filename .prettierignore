@@ -1,0 +1,8 @@
+# 自動で作られるファイルは整形しない（.gitignore に書いたものは、もともと対象外）
+package-lock.json
+prisma/migrations
+next-env.d.ts
+
+# 文章と画面の試作は、手で整えた形を残す
+*.md
+docs

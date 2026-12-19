@@ -49,11 +49,23 @@ const recipes: DemoRecipe[] = [
       ing("黒胡椒", "適量", null, null, true),
     ],
     steps: [
-      { text: "長ねぎを切り、鶏もも肉は一口大に切って塩をふる", startSeconds: 382 },
-      { text: "スキレットにオリーブオイル・にんにく・鷹の爪を入れて火にかける", startSeconds: 513 },
-      { text: "鶏肉・長ねぎ・昆布だしを入れて火が通るまで煮る", startSeconds: 882 },
+      {
+        text: "長ねぎを切り、鶏もも肉は一口大に切って塩をふる",
+        startSeconds: 382,
+      },
+      {
+        text: "スキレットにオリーブオイル・にんにく・鷹の爪を入れて火にかける",
+        startSeconds: 513,
+      },
+      {
+        text: "鶏肉・長ねぎ・昆布だしを入れて火が通るまで煮る",
+        startSeconds: 882,
+      },
       { text: "塩で味を整えて完成", startSeconds: null },
-      { text: "残ったオイルにご飯と卵を入れ、黒胡椒をふってシメにする", startSeconds: 1765 },
+      {
+        text: "残ったオイルにご飯と卵を入れ、黒胡椒をふってシメにする",
+        startSeconds: 1765,
+      },
     ],
   },
   {
@@ -79,10 +91,19 @@ const recipes: DemoRecipe[] = [
     ],
     steps: [
       { text: "鰹節を電子レンジで乾かし、もんで粉にする", startSeconds: null },
-      { text: "ひき肉を炒め、にんにく・鷹の爪・豆板醤・醤油・酒・砂糖で味付けする", startSeconds: 490 },
-      { text: "丼にタレ（醤油・オイスターソース・砂糖・米油など）を入れて温める", startSeconds: 653 },
+      {
+        text: "ひき肉を炒め、にんにく・鷹の爪・豆板醤・醤油・酒・砂糖で味付けする",
+        startSeconds: 490,
+      },
+      {
+        text: "丼にタレ（醤油・オイスターソース・砂糖・米油など）を入れて温める",
+        startSeconds: 653,
+      },
       { text: "麺を茹でて水を切り、タレとよく混ぜる", startSeconds: 873 },
-      { text: "ひき肉・にら・小ねぎ・海苔・鰹粉・卵黄をのせて完成", startSeconds: 956 },
+      {
+        text: "ひき肉・にら・小ねぎ・海苔・鰹粉・卵黄をのせて完成",
+        startSeconds: 956,
+      },
     ],
   },
   {
@@ -106,11 +127,20 @@ const recipes: DemoRecipe[] = [
       ing("黒胡椒", "適量", null, null, true),
     ],
     steps: [
-      { text: "鶏もも肉に塩・チリパウダー・黒胡椒をすり込む", startSeconds: 184 },
+      {
+        text: "鶏もも肉に塩・チリパウダー・黒胡椒をすり込む",
+        startSeconds: 184,
+      },
       { text: "フライパンで鶏肉を焼き、いったん取り出す", startSeconds: 656 },
-      { text: "同じフライパンで、にんにく・玉ねぎ・ピーマン・ソーセージを炒める", startSeconds: 794 },
+      {
+        text: "同じフライパンで、にんにく・玉ねぎ・ピーマン・ソーセージを炒める",
+        startSeconds: 794,
+      },
       { text: "ケチャップ・米・チリパウダーを加えて炒める", startSeconds: 967 },
-      { text: "水・鶏がらスープの素・鶏肉を入れ、ふたをして中火で18分煮る", startSeconds: 1072 },
+      {
+        text: "水・鶏がらスープの素・鶏肉を入れ、ふたをして中火で18分煮る",
+        startSeconds: 1072,
+      },
       { text: "塩・黒胡椒で味を整えて完成", startSeconds: 1261 },
     ],
   },

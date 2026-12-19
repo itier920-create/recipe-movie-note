@@ -95,6 +95,8 @@ npm run dev
 | ----------------------------------- | ------------------------------ |
 | `npm run dev`                       | 開発サーバーを起動             |
 | `npm run lint`                      | コードの書き方チェック         |
+| `npm run format`                    | コードの見た目を自動でそろえる |
+| `npm run test`                      | テストを実行                   |
 | `npm run typecheck`                 | 型チェック                     |
 | `npm run db:up` / `npm run db:down` | MySQL の起動 / 停止            |
 | `npm run db:migrate`                | テーブル定義の変更を DB に反映 |

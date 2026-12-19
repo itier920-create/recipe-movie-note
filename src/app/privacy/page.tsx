@@ -6,16 +6,19 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-bold">取得する情報</h2>
         <p>
-          Google でログインすると、名前・メールアドレス・プロフィール画像と、ログインに必要な情報を受け取り、保存します。
+          Google
+          でログインすると、名前・メールアドレス・プロフィール画像と、ログインに必要な情報を受け取り、保存します。
         </p>
         <p>
-          登録したレシピ、タグ、買い物リストと、AI がレシピを抜き出した結果の控えも保存します。
+          登録したレシピ、タグ、買い物リストと、AI
+          がレシピを抜き出した結果の控えも保存します。
         </p>
       </section>
       <section className="space-y-2">
         <h2 className="text-lg font-bold">利用目的</h2>
         <p>
-          ログインした本人を確かめ、本人のレシピと買い物リストを表示するために使います。AI の抜き出しの回数を数えるためにも使います。広告には使いません。
+          ログインした本人を確かめ、本人のレシピと買い物リストを表示するために使います。AI
+          の抜き出しの回数を数えるためにも使います。広告には使いません。
         </p>
       </section>
       <section className="space-y-2">
@@ -27,7 +30,8 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-bold">外部サービス</h2>
         <p>
-          動画の情報の取得と再生に、YouTube API サービスなどの YouTube の機能を使います。
+          動画の情報の取得と再生に、YouTube API サービスなどの YouTube
+          の機能を使います。
           <a href="https://www.youtube.com/t/terms" className="underline">
             YouTube 利用規約
           </a>
@@ -38,7 +42,8 @@ export default function PrivacyPage() {
           もご覧ください。
         </p>
         <p>
-          レシピの抜き出しに Claude API を使います。Claude API に送るのは動画の概要欄の文章だけで、名前やメールアドレスは送りません。
+          レシピの抜き出しに Claude API を使います。Claude API
+          に送るのは動画の概要欄の文章だけで、名前やメールアドレスは送りません。
         </p>
       </section>
       <section className="space-y-2">
@@ -48,7 +53,8 @@ export default function PrivacyPage() {
       <section className="space-y-2">
         <h2 className="text-lg font-bold">保存期間</h2>
         <p>
-          アカウントの情報、レシピ、タグ、買い物リストは、削除するまで保存します。同じ動画をもう一度抜き出すときのために、AI が抜き出した結果の控えも保存し、7日を過ぎたものから順に削除します。控えが消えても、登録したレシピは消えません。
+          アカウントの情報、レシピ、タグ、買い物リストは、削除するまで保存します。同じ動画をもう一度抜き出すときのために、AI
+          が抜き出した結果の控えも保存し、7日を過ぎたものから順に削除します。控えが消えても、登録したレシピは消えません。
         </p>
       </section>
       <section className="space-y-2">
