@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseAmountText } from "@/lib/amount";
+import { parseAmountText, scaleAmountText } from "@/lib/amount";
 
 test("単位が前にある「大さじ1」を数と単位に分ける", () => {
   expect(parseAmountText("大さじ1")).toEqual({ quantity: 1, unit: "大さじ" });
@@ -22,4 +22,8 @@ test("数字が真ん中にある「塩分濃度1%の量」は取り出さない
     quantity: null,
     unit: null,
   });
+});
+
+test("全角の「大さじ１」も2倍にすると「大さじ2」になる", () => {
+  expect(scaleAmountText("大さじ１", 2)).toBe("大さじ2");
 });

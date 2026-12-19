@@ -52,9 +52,11 @@ export function formatAmount(value: number): string {
   return `${wholeNumber}と${closest.text}`;
 }
 export function scaleAmountText(text: string, ratio: number): string {
-  return text.replace(/\d+と\d+\/\d+|\d+\/\d+|\d+(\.\d+)?/g, (match) =>
-    formatAmount(parseAmount(match) * ratio),
-  );
+  return text
+    .normalize("NFKC")
+    .replace(/\d+と\d+\/\d+|\d+\/\d+|\d+(\.\d+)?/g, (match) =>
+      formatAmount(parseAmount(match) * ratio),
+    );
 }
 
 // 「大さじ1」から quantity（1）と unit（大さじ）を取り出す
