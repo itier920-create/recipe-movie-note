@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 import { io } from "next/cache";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -157,6 +158,12 @@ export default function Home() {
           </Card>
         </section>
       </div>
+      <Link
+        href="/privacy"
+        className="text-center text-sm text-muted-foreground underline"
+      >
+        プライバシーポリシー
+      </Link>
       <svg
         aria-hidden="true"
         className="block h-10 w-full"
