@@ -1,20 +1,9 @@
 import { auth } from "@/auth";
+import {
+  createShoppingItemsSchema,
+  updateShoppingItemsSchema,
+} from "@/lib/shoppingItemSchema";
 import { prisma } from "@/server/db";
-
-type CreateShoppingItemsBody = {
-  recipeId: string;
-  items: {
-    name: string;
-    quantity?: number;
-    unit?: string;
-    amountText: string;
-  }[];
-};
-
-type UpdateShoppingItemsBody = {
-  ids: string[];
-  isChecked: boolean;
-};
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -25,28 +14,21 @@ export async function POST(request: Request) {
     return Response.json({ error: "デモでは変更できません" }, { status: 403 });
   }
   const userId = session.user.id;
-  const body: CreateShoppingItemsBody = await request.json();
-
-  if (!Array.isArray(body.items) || body.items.length === 0) {
+  const result = createShoppingItemsSchema.safeParse(await request.json());
+  if (!result.success) {
     return Response.json(
-      { error: "材料を1つ以上選んでください" },
+      { error: result.error.issues[0].message },
       { status: 400 },
     );
   }
-
-  if (body.items.some((item) => item.name === "")) {
-    return Response.json(
-      { error: "材料名が空のものがあります" },
-      { status: 400 },
-    );
-  }
+  const body = result.data;
   const recipe = await prisma.recipe.findFirst({
     where: { id: body.recipeId, userId },
   });
   if (!recipe) {
     return Response.json({ error: "レシピが見つかりません" }, { status: 404 });
   }
-  const result = await prisma.shoppingItem.createMany({
+  const created = await prisma.shoppingItem.createMany({
     data: body.items.map((item) => ({
       name: item.name,
       quantity: item.quantity,
@@ -56,7 +38,7 @@ export async function POST(request: Request) {
       recipeId: recipe.id,
     })),
   });
-  return Response.json({ count: result.count }, { status: 201 });
+  return Response.json({ count: created.count }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
@@ -73,26 +55,20 @@ export async function PATCH(request: Request) {
     return Response.json({ error: "デモでは変更できません" }, { status: 403 });
   }
   const userId = session.user.id;
-  const body: UpdateShoppingItemsBody = await request.json();
-
-  if (!Array.isArray(body.ids) || body.ids.length === 0) {
+  const result = updateShoppingItemsSchema.safeParse(await request.json());
+  if (!result.success) {
     return Response.json(
-      { error: "変更する材料を選んでください" },
+      { error: result.error.issues[0].message },
       { status: 400 },
     );
   }
-  if (typeof body.isChecked !== "boolean") {
-    return Response.json(
-      { error: "チェックの状態が正しくありません" },
-      { status: 400 },
-    );
-  }
+  const body = result.data;
 
-  const result = await prisma.shoppingItem.updateMany({
+  const updated = await prisma.shoppingItem.updateMany({
     where: { id: { in: body.ids }, userId },
     data: { isChecked: body.isChecked },
   });
-  return Response.json({ count: result.count });
+  return Response.json({ count: updated.count });
 }
 
 export async function DELETE() {
