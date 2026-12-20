@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  // メモリ1GBのサーバーでは、ビルド中の型チェックでメモリが足りなくなるため、ここでは行わない。
+  // 代わりに、GitHub Actions の npm run typecheck に通ったときだけデプロイする
+  typescript: { ignoreBuildErrors: true },
   images: {
     // YouTube のサムネイル画像だけを <Image> で表示できるように許可する
     remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
