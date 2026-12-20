@@ -1,4 +1,7 @@
 "use client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { recipeSchema } from "@/lib/recipeSchema";
 import { Button } from "@/components/ui/button";
 import { formatTime, parseTime } from "@/lib/time";
 import {
@@ -11,7 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
@@ -36,7 +39,6 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
 
 function RecipeFormContent({ recipe }: RecipeFormProps) {
   const router = useRouter();
-  const [title, setTitle] = useState(recipe?.title ?? "");
   const [videoId, setVideoId] = useState("");
   const [servings, setServings] = useState(
     recipe ? String(recipe.servings) : "",
@@ -54,14 +56,19 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
     })) ?? [{ text: "", startTime: "" }],
   );
 
+  const { register, formState, handleSubmit, setValue } = useForm({
+    resolver: zodResolver(recipeSchema.pick({ title: true })),
+    mode: "onTouched",
+    defaultValues: { title: recipe?.title ?? "" },
+  });
+
   function updateStartTime(index: number, startTime: string) {
     setSteps((current) =>
       current.map((row, i) => (i === index ? { ...row, startTime } : row)),
     );
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function onSubmit({ title }: { title: string }) {
     const invalidIndex = steps.findIndex(
       ({ startTime }) =>
         startTime.trim() !== "" && parseTime(startTime) === null,
@@ -115,7 +122,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
       });
       const data = await res.json();
       if (res.ok) {
-        setTitle(data.title);
+        setValue("title", data.title, { shouldValidate: true });
         setVideoId(data.videoId);
         setServings(data.servings === null ? "" : String(data.servings));
         setIngredients(data.ingredients);
@@ -144,7 +151,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={handleSubmit(onSubmit)}
       className="min-h-[calc(100dvh-7rem)] bg-[var(--form-bg)] [--form-bg:#faf1e6] dark:[--form-bg:var(--background)] [&_input]:scroll-my-28 [&_textarea]:scroll-my-28"
     >
       <div className="sticky top-0 z-10 bg-[radial-gradient(ellipse_at_10%_0%,#e77929,transparent_65%),linear-gradient(145deg,#d35014,#a63609)] text-white">
@@ -161,9 +168,10 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
           </h1>
           <Button
             type="submit"
+            disabled={formState.isSubmitting}
             className="h-11 rounded-full bg-white px-5 text-base font-bold text-orange-700 hover:bg-orange-50"
           >
-            保存
+            {formState.isSubmitting ? "保存中" : "保存"}
           </Button>
         </div>
         <svg
@@ -219,11 +227,19 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
             <Label htmlFor="title">レシピ名</Label>
             <Input
               id="title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              {...register("title")}
               placeholder="レシピ名を入力してください"
+              aria-invalid={!!formState.errors.title}
+              aria-describedby={
+                formState.errors.title ? "title-error" : undefined
+              }
               className="h-11"
             />
+            {formState.errors.title && (
+              <p id="title-error" className="text-sm text-destructive">
+                {formState.errors.title.message}
+              </p>
+            )}
           </div>
           <div className="space-y-2 sm:border-l sm:pl-6">
             <Label htmlFor="servings">人数</Label>
