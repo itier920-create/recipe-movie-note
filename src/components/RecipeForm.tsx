@@ -42,13 +42,6 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
   const [videoId, setVideoId] = useState("");
   const [url, setUrl] = useState("");
   const [isExtracting, setIsExtracting] = useState(false);
-  const [steps, setSteps] = useState(
-    recipe?.steps.map((step) => ({
-      text: step.text,
-      startTime:
-        step.startSeconds === null ? "" : formatTime(step.startSeconds),
-    })) ?? [{ text: "", startTime: "" }],
-  );
 
   const { register, formState, handleSubmit, setValue, control } = useForm({
     resolver: zodResolver(recipeFormSchema),
@@ -57,40 +50,30 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
       title: recipe?.title ?? "",
       servings: recipe?.servings,
       ingredients: recipe?.ingredients ?? [{ name: "", amountText: "" }],
+      steps: recipe?.steps.map((step) => ({
+        text: step.text,
+        startTime:
+          step.startSeconds === null ? "" : formatTime(step.startSeconds),
+      })) ?? [{ text: "", startTime: "" }],
     },
   });
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "ingredients",
   });
-
-  function updateStartTime(index: number, startTime: string) {
-    setSteps((current) =>
-      current.map((row, i) => (i === index ? { ...row, startTime } : row)),
-    );
-  }
+  const stepRows = useFieldArray({ control, name: "steps" });
 
   async function onSubmit({
     title,
     servings,
     ingredients,
+    steps,
   }: {
     title: string;
     servings?: number;
     ingredients: { name: string; amountText: string }[];
+    steps: { text: string; startTime: string }[];
   }) {
-    const invalidIndex = steps.findIndex(
-      ({ startTime }) =>
-        startTime.trim() !== "" && parseTime(startTime) === null,
-    );
-    if (invalidIndex !== -1) {
-      alert(
-        `手順${invalidIndex + 1}の動画の時間が読み取れませんでした。1:23 または 123 のように入力してください（秒は59まで）。`,
-      );
-      document.getElementById(`step-time-${invalidIndex}`)?.focus();
-      return;
-    }
-
     const endpoint = recipe ? `/api/recipes/${recipe.id}` : "/api/recipes";
     const method = recipe ? "PUT" : "POST";
     try {
@@ -138,7 +121,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
           shouldValidate: true,
         });
         replace(data.ingredients);
-        setSteps(
+        stepRows.replace(
           data.steps.map((step: { text: string }) => ({
             text: step.text,
             startTime: "",
@@ -370,44 +353,61 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
             <p className="text-sm text-muted-foreground">
               動画の時間は数字だけでも入力できます（例：123 → 1:23）。
             </p>
-            {steps.map((item, index) => (
-              <div key={index} className="flex items-start gap-2">
+            {stepRows.fields.map((item, index) => (
+              <div key={item.id} className="flex items-start gap-2">
                 <span className="mt-2 flex size-7 shrink-0 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
                   {index + 1}
                 </span>
                 <div className="min-w-0 flex-1 space-y-2">
                   <Textarea
+                    {...register(`steps.${index}.text`)}
                     className="min-h-20"
-                    value={item.text}
-                    onChange={(e) =>
-                      setSteps(
-                        steps.map((row, i) =>
-                          i === index ? { ...row, text: e.target.value } : row,
-                        ),
-                      )
-                    }
                     placeholder="調理手順を入力してください"
                     aria-label={`手順${index + 1}`}
+                    aria-invalid={!!formState.errors.steps?.[index]?.text}
+                    aria-describedby={
+                      formState.errors.steps?.[index]?.text
+                        ? `step-text-error-${index}`
+                        : undefined
+                    }
                   />
+                  {formState.errors.steps?.[index]?.text && (
+                    <p
+                      id={`step-text-error-${index}`}
+                      className="text-sm text-destructive"
+                    >
+                      {formState.errors.steps[index].text.message}
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <label className="flex flex-wrap items-center gap-2 text-sm">
                       <Clock aria-hidden className="size-4" />
                       動画の時間
                       <Input
-                        id={`step-time-${index}`}
+                        {...register(`steps.${index}.startTime`, {
+                          deps: `steps.${index}.text`,
+                          onBlur: (e) => {
+                            const seconds = parseTime(e.target.value);
+                            if (seconds !== null) {
+                              setValue(
+                                `steps.${index}.startTime`,
+                                formatTime(seconds),
+                                { shouldValidate: true },
+                              );
+                            }
+                          },
+                        })}
                         inputMode="numeric"
-                        value={item.startTime}
-                        onChange={(e) =>
-                          updateStartTime(index, e.currentTarget.value)
-                        }
-                        onBlur={(e) => {
-                          const seconds = parseTime(e.currentTarget.value);
-                          if (seconds !== null) {
-                            updateStartTime(index, formatTime(seconds));
-                          }
-                        }}
                         placeholder="00:00"
                         aria-label={`手順${index + 1}の動画の時間`}
+                        aria-invalid={
+                          !!formState.errors.steps?.[index]?.startTime
+                        }
+                        aria-describedby={
+                          formState.errors.steps?.[index]?.startTime
+                            ? `step-time-error-${index}`
+                            : undefined
+                        }
                         className="h-11 w-24"
                       />
                     </label>
@@ -416,22 +416,28 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
                       variant="ghost"
                       size="icon"
                       className="size-11 shrink-0"
-                      onClick={() =>
-                        setSteps(steps.filter((_, i) => i !== index))
-                      }
-                      disabled={steps.length === 1}
+                      onClick={() => stepRows.remove(index)}
+                      disabled={stepRows.fields.length === 1}
                       aria-label={`手順${index + 1}を消す`}
                     >
                       <Trash2 />
                     </Button>
                   </div>
+                  {formState.errors.steps?.[index]?.startTime && (
+                    <p
+                      id={`step-time-error-${index}`}
+                      className="text-sm text-destructive"
+                    >
+                      {formState.errors.steps[index].startTime.message}
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
             <Button
               type="button"
               variant="outline"
-              onClick={() => setSteps([...steps, { text: "", startTime: "" }])}
+              onClick={() => stepRows.append({ text: "", startTime: "" })}
               className={addButton}
             >
               <Plus data-icon="inline-start" />

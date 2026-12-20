@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseAmountText } from "@/lib/amount";
+import { parseTime } from "@/lib/time";
 
 // レシピの登録・編集で送られてくるデータの決まり
 
@@ -40,6 +41,22 @@ export const stepSchema = z.object({
   startSeconds: z.number().int().min(0).max(2_147_483_647).optional(),
 });
 
+// 画面の手順1つ分（使っていない空の行は、エラーにしない）
+export const stepFormSchema = z
+  .object({
+    text: z.string().trim().max(1000, "手順は1000文字以内にしてください"),
+    startTime: z
+      .string()
+      .trim()
+      .refine((time) => time === "" || parseTime(time) !== null, {
+        error: "1:23 または 123 のように入力してください（秒は59まで）",
+      }),
+  })
+  .refine((row) => row.text !== "" || row.startTime === "", {
+    error: "手順を入力してください",
+    path: ["text"],
+  });
+
 // レシピ全体（登録と編集の両方で使う）
 export const recipeSchema = z.object({
   title: z
@@ -62,4 +79,7 @@ export const recipeSchema = z.object({
 // 画面のフォーム全体
 export const recipeFormSchema = recipeSchema
   .pick({ title: true, servings: true })
-  .extend({ ingredients: z.array(ingredientFormSchema) });
+  .extend({
+    ingredients: z.array(ingredientFormSchema),
+    steps: z.array(stepFormSchema),
+  });
