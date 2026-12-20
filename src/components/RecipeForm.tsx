@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { recipeSchema } from "@/lib/recipeSchema";
+import { useFieldArray, useForm } from "react-hook-form";
+import { recipeFormSchema } from "@/lib/recipeSchema";
 import { Button } from "@/components/ui/button";
 import { formatTime, parseTime } from "@/lib/time";
 import {
@@ -42,9 +42,6 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
   const [videoId, setVideoId] = useState("");
   const [url, setUrl] = useState("");
   const [isExtracting, setIsExtracting] = useState(false);
-  const [ingredients, setIngredients] = useState(
-    recipe?.ingredients ?? [{ name: "", amountText: "" }],
-  );
   const [steps, setSteps] = useState(
     recipe?.steps.map((step) => ({
       text: step.text,
@@ -53,10 +50,18 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
     })) ?? [{ text: "", startTime: "" }],
   );
 
-  const { register, formState, handleSubmit, setValue } = useForm({
-    resolver: zodResolver(recipeSchema.pick({ title: true, servings: true })),
+  const { register, formState, handleSubmit, setValue, control } = useForm({
+    resolver: zodResolver(recipeFormSchema),
     mode: "onTouched",
-    defaultValues: { title: recipe?.title ?? "", servings: recipe?.servings },
+    defaultValues: {
+      title: recipe?.title ?? "",
+      servings: recipe?.servings,
+      ingredients: recipe?.ingredients ?? [{ name: "", amountText: "" }],
+    },
+  });
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: "ingredients",
   });
 
   function updateStartTime(index: number, startTime: string) {
@@ -68,9 +73,11 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
   async function onSubmit({
     title,
     servings,
+    ingredients,
   }: {
     title: string;
     servings?: number;
+    ingredients: { name: string; amountText: string }[];
   }) {
     const invalidIndex = steps.findIndex(
       ({ startTime }) =>
@@ -130,7 +137,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
         setValue("servings", data.servings ?? undefined, {
           shouldValidate: true,
         });
-        setIngredients(data.ingredients);
+        replace(data.ingredients);
         setSteps(
           data.steps.map((step: { text: string }) => ({
             text: step.text,
@@ -285,34 +292,34 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
                 <span className="text-sm font-medium">材料名</span>
                 <span className="text-sm font-medium">分量</span>
               </div>
-              {ingredients.map((item, index) => (
-                <div key={index} className={ingredientGrid}>
+              {fields.map((item, index) => (
+                <div key={item.id} className={ingredientGrid}>
                   <Input
-                    value={item.name}
-                    onChange={(e) =>
-                      setIngredients(
-                        ingredients.map((row, i) =>
-                          i === index ? { ...row, name: e.target.value } : row,
-                        ),
-                      )
-                    }
+                    {...register(`ingredients.${index}.name`)}
                     placeholder="例:パスタ"
                     aria-label={`材料${index + 1}の名前`}
+                    aria-invalid={!!formState.errors.ingredients?.[index]?.name}
+                    aria-describedby={
+                      formState.errors.ingredients?.[index]?.name
+                        ? `ingredient-name-error-${index}`
+                        : undefined
+                    }
                     className="h-11"
                   />
                   <Input
-                    value={item.amountText}
-                    onChange={(e) =>
-                      setIngredients(
-                        ingredients.map((row, i) =>
-                          i === index
-                            ? { ...row, amountText: e.target.value }
-                            : row,
-                        ),
-                      )
-                    }
+                    {...register(`ingredients.${index}.amountText`, {
+                      deps: `ingredients.${index}.name`,
+                    })}
                     placeholder="例:200g"
                     aria-label={`材料${index + 1}の分量`}
+                    aria-invalid={
+                      !!formState.errors.ingredients?.[index]?.amountText
+                    }
+                    aria-describedby={
+                      formState.errors.ingredients?.[index]?.amountText
+                        ? `ingredient-amount-error-${index}`
+                        : undefined
+                    }
                     className="h-11"
                   />
                   <Button
@@ -320,23 +327,35 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
                     variant="ghost"
                     size="icon"
                     className="size-11"
-                    onClick={() =>
-                      setIngredients(ingredients.filter((_, i) => i !== index))
-                    }
-                    disabled={ingredients.length === 1}
+                    onClick={() => remove(index)}
+                    disabled={fields.length === 1}
                     aria-label={`材料${index + 1}を消す`}
                   >
                     <Trash2 />
                   </Button>
+                  {formState.errors.ingredients?.[index]?.name && (
+                    <p
+                      id={`ingredient-name-error-${index}`}
+                      className="col-span-full text-sm text-destructive"
+                    >
+                      {formState.errors.ingredients[index].name.message}
+                    </p>
+                  )}
+                  {formState.errors.ingredients?.[index]?.amountText && (
+                    <p
+                      id={`ingredient-amount-error-${index}`}
+                      className="col-span-full text-sm text-destructive"
+                    >
+                      {formState.errors.ingredients[index].amountText.message}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                setIngredients([...ingredients, { name: "", amountText: "" }])
-              }
+              onClick={() => append({ name: "", amountText: "" })}
               className={addButton}
             >
               <Plus data-icon="inline-start" />

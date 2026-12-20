@@ -20,6 +20,16 @@ export const ingredientSchema = z.object({
   isSeasoning: z.boolean().optional(),
 });
 
+// 画面の材料1行分（使っていない空の行は、エラーにしない）
+export const ingredientFormSchema = ingredientSchema
+  .extend({
+    name: z.string().trim().max(50, "材料名は50文字以内にしてください"),
+  })
+  .refine((row) => row.name !== "" || row.amountText === "", {
+    error: "材料名を入力してください",
+    path: ["name"],
+  });
+
 // 手順1つ分
 export const stepSchema = z.object({
   text: z
@@ -48,3 +58,8 @@ export const recipeSchema = z.object({
     .max(100, "材料は100個以内にしてください"),
   steps: z.array(stepSchema).max(100, "手順は100個以内にしてください"),
 });
+
+// 画面のフォーム全体
+export const recipeFormSchema = recipeSchema
+  .pick({ title: true, servings: true })
+  .extend({ ingredients: z.array(ingredientFormSchema) });
