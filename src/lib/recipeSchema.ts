@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseAmountText } from "@/lib/amount";
 
 // レシピの登録・編集で送られてくるデータの決まり
 
@@ -9,7 +10,13 @@ export const ingredientSchema = z.object({
     .trim()
     .min(1, "材料名を入力してください")
     .max(50, "材料名は50文字以内にしてください"),
-  amountText: z.string().trim().max(50, "分量は50文字以内にしてください"),
+  amountText: z
+    .string()
+    .trim()
+    .max(50, "分量は50文字以内にしてください")
+    .refine((text) => (parseAmountText(text).unit ?? "").length <= 20, {
+      error: "分量は短めに入力してください",
+    }),
   isSeasoning: z.boolean().optional(),
 });
 
