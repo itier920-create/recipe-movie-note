@@ -40,9 +40,6 @@ export function RecipeForm({ recipe }: RecipeFormProps) {
 function RecipeFormContent({ recipe }: RecipeFormProps) {
   const router = useRouter();
   const [videoId, setVideoId] = useState("");
-  const [servings, setServings] = useState(
-    recipe ? String(recipe.servings) : "",
-  );
   const [url, setUrl] = useState("");
   const [isExtracting, setIsExtracting] = useState(false);
   const [ingredients, setIngredients] = useState(
@@ -57,9 +54,9 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
   );
 
   const { register, formState, handleSubmit, setValue } = useForm({
-    resolver: zodResolver(recipeSchema.pick({ title: true })),
+    resolver: zodResolver(recipeSchema.pick({ title: true, servings: true })),
     mode: "onTouched",
-    defaultValues: { title: recipe?.title ?? "" },
+    defaultValues: { title: recipe?.title ?? "", servings: recipe?.servings },
   });
 
   function updateStartTime(index: number, startTime: string) {
@@ -68,7 +65,13 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
     );
   }
 
-  async function onSubmit({ title }: { title: string }) {
+  async function onSubmit({
+    title,
+    servings,
+  }: {
+    title: string;
+    servings?: number;
+  }) {
     const invalidIndex = steps.findIndex(
       ({ startTime }) =>
         startTime.trim() !== "" && parseTime(startTime) === null,
@@ -90,7 +93,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
         body: JSON.stringify({
           title,
           videoId: videoId || undefined,
-          servings: servings ? Number(servings) : undefined,
+          servings,
           ingredients: ingredients.filter((item) => item.name !== ""),
           steps: steps
             .filter((item) => item.text !== "")
@@ -124,7 +127,9 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
       if (res.ok) {
         setValue("title", data.title, { shouldValidate: true });
         setVideoId(data.videoId);
-        setServings(data.servings === null ? "" : String(data.servings));
+        setValue("servings", data.servings ?? undefined, {
+          shouldValidate: true,
+        });
         setIngredients(data.ingredients);
         setSteps(
           data.steps.map((step: { text: string }) => ({
@@ -152,6 +157,7 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
+      noValidate
       className="min-h-[calc(100dvh-7rem)] bg-[var(--form-bg)] [--form-bg:#faf1e6] dark:[--form-bg:var(--background)] [&_input]:scroll-my-28 [&_textarea]:scroll-my-28"
     >
       <div className="sticky top-0 z-10 bg-[radial-gradient(ellipse_at_10%_0%,#e77929,transparent_65%),linear-gradient(145deg,#d35014,#a63609)] text-white">
@@ -249,12 +255,23 @@ function RecipeFormContent({ recipe }: RecipeFormProps) {
                 type="number"
                 step={0.5}
                 min={0.5}
-                value={servings}
-                onChange={(e) => setServings(e.target.value)}
+                {...register("servings", {
+                  setValueAs: (value) =>
+                    value === "" ? undefined : Number(value),
+                })}
+                aria-invalid={!!formState.errors.servings}
+                aria-describedby={
+                  formState.errors.servings ? "servings-error" : undefined
+                }
                 className="h-11 w-24"
               />
               <span>人分</span>
             </div>
+            {formState.errors.servings && (
+              <p id="servings-error" className="text-sm text-destructive">
+                {formState.errors.servings.message}
+              </p>
+            )}
           </div>
         </div>
 
